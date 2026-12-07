@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>B&T Budget — Brandoe & Terrilyn</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Hide scrollbars on horizontal month pill scroller */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth tabular numbers for currency alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-[680px] mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">B&amp;T Budget</h1>
+          <p class="text-[11px] text-slate-400 leading-tight truncate">Brandoe &amp; Terrilyn • Clayton, NC</p>
+        </div>
+      </div>
+
+      <!-- Household Code & Sync Pill Button -->
+      <button id="openSyncModalBtn" type="button" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 rounded-full px-3 py-1.5 text-xs font-medium shrink-0">
+        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="headerHouseholdCode" class="font-mono font-semibold text-slate-200">BT-2026-HOME</span>
+        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Horizontal 2026 Month Selector Strip -->
+    <div class="bg-slate-950/60 border-t border-slate-800">
+      <div id="monthPillsContainer" class="max-w-[680px] mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-[680px] mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- Executive Summary Cards (2x2 Grid) -->
+    <section aria-label="Monthly Financial Summary" class="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <!-- Card 1: Total Income -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Income</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700" id="incomeReceivedBadge">0/5 In</span>
+        </div>
+        <div id="summaryActualIncome" class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">$0.00</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between">
+          <span>Budgeted:</span>
+          <span id="summaryBudgetIncome" class="font-semibold text-slate-700 tabular-nums">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Bills & Expenses -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Bills &amp; Spend</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700" id="billsPaidCountBadge">0/0 Paid</span>
+        </div>
+        <div id="summaryActualExpenses" class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">$0.00</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between">
+          <span>Baseline:</span>
+          <span id="summaryBudgetExpenses" class="font-semibold text-slate-700 tabular-nums">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Monthly Net Income -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Monthly Net</span>
+          <span id="netStatusPill" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">SURPLUS</span>
+        </div>
+        <div id="summaryNetIncome" class="text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums">+$0.00</div>
+        <div class="text-xs text-slate-500 mt-1 flex items-center justify-between">
+          <span>Unpaid Left:</span>
+          <span id="summaryRemainingUnpaid" class="font-semibold text-amber-600 tabular-nums">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Rolling Bank Total -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 shadow-sm border border-slate-700">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Rolling Bank Total</span>
+          <button id="editStartBalanceBtn" type="button" title="Edit Jan 1 Starting Bank Balance" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-emerald-300 transition">
+            Start: <span id="janStartBalanceLabel">$4,250</span>
+          </button>
+        </div>
+        <div id="summaryRollingBank" class="text-xl sm:text-2xl font-extrabold text-emerald-400 tabular-nums">$0.00</div>
+        <div class="text-xs text-slate-400 mt-1 flex items-center justify-between">
+          <span>Prior Roll-Over:</span>
+          <span id="summaryPriorRollover" class="font-semibold text-slate-200 tabular-nums">$0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Budget vs Actual Progress Overview -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span id="progressSectionTitle">December 2026 Cashflow &amp; Bill Progress</span>
+        </h2>
+        <span id="budgetUtilizationPct" class="text-xs font-bold text-slate-600 tabular-nums">0% Spent</span>
+      </div>
+
+      <!-- Progress Bar: Paid vs Remaining Budget -->
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-slate-600 font-medium">Paid Bills: <strong id="progressPaidAmount" class="text-emerald-700 tabular-nums">$0</strong></span>
+          <span class="text-slate-500">Remaining: <strong id="progressUnpaidAmount" class="text-amber-600 tabular-nums">$0</strong></span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex p-0.5 border border-slate-200/60">
+          <div id="barPaidSegment" class="h-full bg-emerald-500 rounded-l-full transition-all duration-300" style="width: 0%"></div>
+          <div id="barUnpaidSegment" class="h-full bg-amber-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Top Category Mini Bars -->
+      <div id="categoryBreakdownBars" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Bi-Weekly Paycheck Tracking Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            2026 Bi-Weekly Paychecks &amp; Income
+          </h2>
+          <p class="text-[11px] text-slate-500">Tap checkmark when deposited • Tap amount to adjust actual</p>
+        </div>
+        <div class="text-right">
+          <div id="paycheckSubtotalActual" class="text-sm font-extrabold text-emerald-700 tabular-nums">$0.00</div>
+          <div id="paycheckSubtotalBudget" class="text-[10px] text-slate-500 tabular-nums">Est: $0.00</div>
+        </div>
+      </div>
+
+      <div id="paychecksList" class="divide-y divide-slate-100">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- 2026 Budget Categories, Due Dates & One-Tap Paid Toggles -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <!-- Header & Controls -->
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Monthly Bills &amp; Budget Categories</h2>
+            <p class="text-[11px] text-slate-500">Sorted by due date • One-tap Paid toggle</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="copyToNextMonthBtn" type="button" title="Copy current month's baseline budget structure to next month" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              Copy &rarr; Next
+            </button>
+            <button id="openAddExpenseBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-sm flex items-center gap-1">
+              <span>+ Add Bill</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Tabs & Search -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <div class="inline-flex rounded-xl bg-slate-200/70 p-1 self-start">
+            <button type="button" data-filter="all" class="filter-tab-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+              All (<span id="countAll">0</span>)
+            </button>
+            <button type="button" data-filter="unpaid" class="filter-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              Unpaid (<span id="countUnpaid">0</span>)
+            </button>
+            <button type="button" data-filter="paid" class="filter-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              Paid (<span id="countPaid">0</span>)
+            </button>
+          </div>
+
+          <div class="relative flex-1 sm:max-w-[210px]">
+            <input id="searchBillsInput" type="text" placeholder="Filter bill or category..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Items List -->
+      <div id="expensesList" class="divide-y divide-slate-100">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Footer Totals Row -->
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs">
+        <span class="font-semibold text-slate-600">Total Monthly Budget vs. Actual:</span>
+        <div class="flex items-center gap-3 tabular-nums">
+          <span class="text-slate-500">Base: <strong id="footerBaselineTotal" class="text-slate-800">$0.00</strong></span>
+          <span class="text-slate-500">Actual: <strong id="footerActualTotal" class="text-slate-900">$0.00</strong></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Quick Summary Bar (Mobile Friendly) -->
+  <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+    <div class="max-w-[680px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+      <div>
+        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Unpaid Bills Left</span>
+        <span id="stickyUnpaidLeft" class="font-extrabold text-amber-600 text-sm tabular-nums">$0.00</span>
+      </div>
+      <div class="text-center">
+        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Month Net</span>
+        <span id="stickyMonthNet" class="font-extrabold text-emerald-600 text-sm tabular-nums">+$0.00</span>
+      </div>
+      <div class="text-right">
+        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Rolling Bank</span>
+        <span id="stickyRollingBank" class="font-extrabold text-slate-900 text-sm tabular-nums">$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Add / Edit Budget Item Modal                                 -->
+  <!-- ===================================================================== -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in duration-150">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="itemModalTitle" class="text-base font-bold">Add Budget Item</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="itemForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editItemId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="itemCategory" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Housing">Housing</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Auto & Fuel">Auto &amp; Fuel</option>
+              <option value="Food & Household">Food &amp; Household</option>
+              <option value="Credit Cards">Credit Cards</option>
+              <option value="Subscriptions">Subscriptions</option>
+              <option value="Medical & Health">Medical &amp; Health</option>
+              <option value="Savings & Buffer">Savings &amp; Buffer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Due Day (1–31)</label>
+            <input id="itemDueDay" type="number" min="1" max="31" value="15" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Bill / Expense Name</label>
+          <input id="itemName" type="text" placeholder="e.g., Duke Energy Electric" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Baseline Budget ($)</label>
+            <input id="itemBaseline" type="number" step="0.01" min="0" placeholder="0.00" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Amount ($)</label>
+            <input id="itemActual" type="number" step="0.01" min="0" placeholder="0.00" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="itemAutoPay" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Auto-Pay Enabled</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="itemPaid" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Mark as Paid</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button id="deleteItemBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="close-modal-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
+              Save Item
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Inline Quick Amount Editor (Paychecks & Expenses)            -->
+  <!-- ===================================================================== -->
+  <div id="amountModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="amountModalTitle" class="text-sm font-bold truncate pr-2">Update Actual Amount</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="amountForm" class="p-4 space-y-3">
+        <p id="amountModalSubtitle" class="text-xs text-slate-500">Baseline: $0.00</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Amount ($)</label>
+          <input id="quickAmountInput" type="number" step="0.01" required class="w-full px-3 py-2.5 text-lg font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="close-modal-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Shared Household Code & Firebase Firestore Sync Setup        -->
+  <!-- ===================================================================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">Two-Phone Sync &amp; Household Code</h3>
+          <p class="text-[11px] text-slate-400">HomeStock Architecture • Firestore Live Sync</p>
+        </div>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-sm">
+        <!-- Status Banner -->
+        <div id="syncBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+          <div>
+            <p class="font-bold" id="syncBannerTitle">Local Offline Mode Active</p>
+            <p class="text-amber-800 mt-0.5" id="syncBannerDesc">Changes are saved instantly on this phone. Paste your Firebase config below so Brandoe &amp; Terrilyn's phones sync in real time.</p>
+          </div>
+        </div>
+
+        <!-- Shared Household Code -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Shared Household Code</label>
+          <div class="flex gap-2">
+            <input id="householdCodeInput" type="text" value="BT-2026-HOME" class="flex-1 px-3 py-2 font-mono font-bold uppercase text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <button id="copyCodeBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">
+              Copy
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Firestore Path: <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">budgets/{code}/months/{YYYY-MM}</code></p>
+        </div>
+
+        <!-- Firebase Config Input -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Web App Config (JSON or JS Object)</label>
+          <textarea id="firebaseConfigInput" rows="5" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full px-3 py-2 font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Paste the exact same Firebase config object used in your HomeStock app.</p>
+        </div>
+
+        <!-- Data Utility Actions -->
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <button id="resetDemoDataBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+            Reset 2026 Baseline Data
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="close-modal-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+              Close
+            </button>
+            <button id="saveSyncSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm">
+              Save &amp; Connect
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastInner" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700">
+      Saved
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & MODULAR FIREBASE V10+ INTEGRATION                 -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const STORAGE_KEYS = {
+      HOUSEHOLD_CODE: "bt_budget_2026_household_code",
+      FIREBASE_CONFIG: "bt_budget_2026_firebase_config",
+      BUDGET_DATA: "bt_budget_2026_data_v1"
+    };
+
+    const MONTHS_2026 = [
+      { key: "2026-01", short: "Jan", label: "January 2026" },
+      { key: "2026-02", short: "Feb", label: "February 2026" },
+      { key: "2026-03", short: "Mar", label: "March 2026" },
+      { key: "2026-04", short: "Apr", label: "April 2026" },
+      { key: "2026-05", short: "May", label: "May 2026" },
+      { key: "2026-06", short: "Jun", label: "June 2026" },
+      { key: "2026-07", short: "Jul", label: "July 2026" },
+      { key: "2026-08", short: "Aug", label: "August 2026" },
+      { key: "2026-09", short: "Sep", label: "September 2026" },
+      { key: "2026-10", short: "Oct", label: "October 2026" },
+      { key: "2026-11", short: "Nov", label: "November 2026" },
+      { key: "2026-12", short: "Dec", label: "December 2026" }
+    ];
+
+    const BASELINE_PAYCHECKS = [
+      { id: "brandoe-1", label: "Brandoe Check #1", owner: "Brandoe", payDay: "1st Fri", baseline: 2150.00 },
+      { id: "terrilyn-1", label: "Terrilyn Check #1", owner: "Terrilyn", payDay: "1st Fri", baseline: 1725.00 },
+      { id: "brandoe-2", label: "Brandoe Check #2", owner: "Brandoe", payDay: "3rd Fri", baseline: 2150.00 },
+      { id: "terrilyn-2", label: "Terrilyn Check #2", owner: "Terrilyn", payDay: "3rd Fri", baseline: 1725.00 },
+      { id: "extra-income", label: "Extra / Side Income", owner: "Joint", payDay: "Varies", baseline: 0.00 }
+    ];
+
+    const BASELINE_EXPENSES = [
+      { id: "exp-mortgage", category: "Housing", name: "Mortgage / Home Loan", dueDay: 1, baseline: 2185.00, autoPay: true },
+      { id: "exp-hoa", category: "Housing", name: "HOA Dues", dueDay: 1, baseline: 65.00, autoPay: true },
+      { id: "exp-groceries-1", category: "Food & Household", name: "Groceries & Household (Weeks 1-2)", dueDay: 5, baseline: 425.00, autoPay: false },
+      { id: "exp-auto-1", category: "Auto & Fuel", name: "Brandoe Vehicle Note", dueDay: 8, baseline: 465.00, autoPay: true },
+      { id: "exp-water", category: "Utilities", name: "Town of Clayton Water & Sewer", dueDay: 10, baseline: 95.00, autoPay: true },
+      { id: "exp-internet", category: "Utilities", name: "Spectrum Fiber Internet", dueDay: 12, baseline: 84.99, autoPay: true },
+      { id: "exp-auto-ins", category: "Auto & Fuel", name: "Auto Insurance (2 Vehicles)", dueDay: 14, baseline: 210.00, autoPay: true },
+      { id: "exp-electric", category: "Utilities", name: "Duke Energy Electric", dueDay: 15, baseline: 175.00, autoPay: true },
+      { id: "exp-fuel", category: "Auto & Fuel", name: "Gas & Fuel Budget", dueDay: 15, baseline: 260.00, autoPay: false },
+      { id: "exp-groceries-2", category: "Food & Household", name: "Groceries & Household (Weeks 3-4)", dueDay: 18, baseline: 425.00, autoPay: false },
+      { id: "exp-phone", category: "Utilities", name: "Cell Phone Family Plan", dueDay: 20, baseline: 145.00, autoPay: true },
+      { id: "exp-auto-2", category: "Auto & Fuel", name: "Terrilyn Vehicle Note", dueDay: 22, baseline: 415.00, autoPay: true },
+      { id: "exp-cc-1", category: "Credit Cards", name: "Chase Sapphire Payment", dueDay: 24, baseline: 300.00, autoPay: false },
+      { id: "exp-cc-2", category: "Credit Cards", name: "Capital One / Store Card", dueDay: 25, baseline: 150.00, autoPay: false },
+      { id: "exp-subs", category: "Subscriptions", name: "Streaming, iCloud & Home Apps", dueDay: 26, baseline: 68.00, autoPay: true },
+      { id: "exp-dining", category: "Food & Household", name: "Dining Out & Date Nights", dueDay: 27, baseline: 240.00, autoPay: false },
+      { id: "exp-savings", category: "Savings & Buffer", name: "Joint Emergency & Vacation Transfer", dueDay: 28, baseline: 500.00, autoPay: true }
+    ];
+
+    // Seasonal tweaks for realistic 2026 monthly figures
+    const MONTHLY_ACTUAL_OVERRIDES = {
+      "2026-01": { "exp-electric": 212.40, "exp-groceries-1": 448.10, "exp-dining": 195.00 },
+      "2026-02": { "exp-electric": 198.20, "exp-dining": 275.00 },
+      "2026-03": { "exp-electric": 154.80, "exp-fuel": 245.00 },
+      "2026-04": { "exp-electric": 142.15, "exp-water": 102.50 },
+      "2026-05": { "exp-electric": 168.90, "exp-fuel": 280.00 },
+      "2026-06": { "exp-electric": 205.40, "exp-water": 115.00 },
+      "2026-07": { "exp-electric": 234.60, "exp-dining": 290.00 },
+      "2026-08": { "exp-electric": 228.10, "exp-groceries-1": 460.00 },
+      "2026-09": { "exp-electric": 182.30, "exp-fuel": 250.00 },
+      "2026-10": { "exp-electric": 149.75, "exp-dining": 230.00 },
+      "2026-11": { "exp-electric": 165.40, "exp-groceries-2": 510.00 },
+      "2026-12": { "exp-electric": 192.00, "exp-cc-1": 350.00 }
+    };
+
+    function createDefault2026Dataset() {
+      const months = {};
+      MONTHS_2026.forEach((m, idx) => {
+        // Months Jan-Nov default to paid/deposited; Dec defaults to first paycheck + early bills paid
+        const isPastMonth = idx < 11;
+        const overrides = MONTHLY_ACTUAL_OVERRIDES[m.key] || {};
+
+        months[m.key] = {
+          monthKey: m.key,
+          label: m.label,
+          paychecks: BASELINE_PAYCHECKS.map((p, pIdx) => ({
+            ...p,
+            actual: p.baseline,
+            received: isPastMonth ? p.baseline > 0 : pIdx < 2
+          })),
+          expenses: BASELINE_EXPENSES.map((e) => {
+            const actualVal = overrides[e.id] !== undefined ? overrides[e.id] : e.baseline;
+            return {
+              ...e,
+              actual: actualVal,
+              paid: isPastMonth ? true : e.dueDay <= 8
+            };
+          })
+        };
+      });
+
+      return {
+        year: 2026,
+        startingBankBalance2026: 4250.00,
+        months
+      };
+    }
+
+    function loadInitialBudgetData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.BUDGET_DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.months && parsed.months["2026-01"]) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not parse local budget data, resetting to baseline:", e);
+      }
+      return createDefault2026Dataset();
+    }
+
+    let appState = {
+      selectedMonth: "2026-12",
+      filterStatus: "all",
+      searchQuery: "",
+      householdCode: localStorage.getItem(STORAGE_KEYS.HOUSEHOLD_CODE) || "BT-2026-HOME",
+      firebaseConfigRaw: localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG) || "",
+      budgetData: loadInitialBudgetData(),
+      isCloudConnected: false,
+      cloudErrorMessage: "",
+      editingItemId: null,
+      quickEditTarget: null // { type: 'paycheck' | 'expense' | 'startBalance', id: string }
+    };
+
+    let db = null;
+    let unsubscribeSnapshot = null;
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.BUDGET_DATA, JSON.stringify(appState.budgetData));
+        localStorage.setItem(STORAGE_KEYS.HOUSEHOLD_CODE, appState.householdCode);
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, appState.firebaseConfigRaw);
+      } catch (e) {
+        console.warn("Local storage save warning:", e);
+      }
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    }
+
+    function formatSignedCurrency(val) {
+      const num = Number(val) || 0;
+      const prefix = num > 0 ? "+" : "";
+      return prefix + formatCurrency(num);
+    }
+
+    function getOrdinalSuffix(day) {
+      const d = Number(day);
+      if (d > 3 && d < 21) return `${d}th`;
+      switch (d % 10) {
+        case 1: return `${d}st`;
+        case 2: return `${d}nd`;
+        case 3: return `${d}rd`;
+        default: return `${d}th`;
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const inner = document.getElementById("toastInner");
+      if (!toast || !inner) return;
+      inner.textContent = message;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    function parseFirebaseConfig(raw) {
+      if (!raw || !raw.trim()) return null;
+      try {
+        // Support both strict JSON and JS object literal pasted from Firebase Console
+        let cleaned = raw.trim();
+        const braceStart = cleaned.indexOf("{");
+        const braceEnd = cleaned.lastIndexOf("}");
+        if (braceStart !== -1 && braceEnd !== -1) {
+          cleaned = cleaned.slice(braceStart, braceEnd + 1);
+        }
+        // Quote unquoted object keys safely
+        cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        // Replace single quotes with double quotes
+        cleaned = cleaned.replace(/'/g, '"');
+        // Remove trailing commas
+        cleaned = cleaned.replace(/,\s*}/g, "}");
+        return JSON.parse(cleaned);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Connect to Firebase Firestore using HomeStock's shared household code pattern:
+    // Collection path: budgets/{householdCode}/months/{monthKey}
+    async function initFirestoreSync() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      const config = parseFirebaseConfig(appState.firebaseConfigRaw);
+      if (!config || !config.apiKey || !config.projectId) {
+        appState.isCloudConnected = false;
+        appState.cloudErrorMessage = "";
+        updateSyncIndicatorUI();
+        return;
+      }
+
+      try {
+        const existingApp = getApps().find((a) => a.name === "bt-budget-sync");
+        const fbApp = existingApp || initializeApp(config, "bt-budget-sync");
+        const auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        db = getFirestore(fbApp);
+        subscribeToMonthDocument(appState.selectedMonth);
+      } catch (err) {
+        console.warn("Firestore connection fallback to local storage:", err);
+        appState.isCloudConnected = false;
+        appState.cloudErrorMessage = err.code === "permission-denied"
+          ? "Permission denied by Firestore rules. Ensure Anonymous Auth is enabled and rules allow read/write on budgets/{householdCode}/months/{monthId}."
+          : (err.message || "Could not connect to Firebase.");
+        updateSyncIndicatorUI();
+      }
+    }
+
+    function subscribeToMonthDocument(monthKey) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      if (!db || !appState.householdCode) return;
+
+      const safeCode = appState.householdCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!safeCode) return;
+
+      const docRef = doc(db, "budgets", safeCode, "months", monthKey);
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        (snapshot) => {
+          appState.isCloudConnected = true;
+          appState.cloudErrorMessage = "";
+          updateSyncIndicatorUI();
+
+          if (snapshot.exists()) {
+            const remoteData = snapshot.data();
+            if (remoteData && Array.isArray(remoteData.paychecks) && Array.isArray(remoteData.expenses)) {
+              appState.budgetData.months[monthKey] = {
+                ...appState.budgetData.months[monthKey],
+                paychecks: remoteData.paychecks,
+                expenses: remoteData.expenses
+              };
+              if (typeof remoteData.startingBankBalance2026 === "number") {
+                appState.budgetData.startingBankBalance2026 = remoteData.startingBankBalance2026;
+              }
+              persistLocal();
+              renderAll();
+            }
+          } else {
+            // Seed Firestore with local baseline on first connection
+            pushMonthToFirestore(monthKey);
+          }
+        },
+        (error) => {
+          console.warn("Firestore listener error:", error);
+          appState.isCloudConnected = false;
+          appState.cloudErrorMessage = error.code === "permission-denied"
+            ? "Permission denied by Firestore rules. Update rules to allow budgets/{householdCode}/months/{monthId}."
+            : (error.message || "Firestore sync interrupted.");
+          updateSyncIndicatorUI();
+        }
+      );
+    }
+
+    async function pushMonthToFirestore(monthKey) {
+      persistLocal();
+      if (!db || !appState.isCloudConnected) return;
+
+      try {
+        const safeCode = appState.householdCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        const monthObj = appState.budgetData.months[monthKey];
+        if (!safeCode || !monthObj) return;
+
+        const docRef = doc(db, "budgets", safeCode, "months", monthKey);
+        await setDoc(docRef, {
+          monthKey: monthObj.monthKey,
+          label: monthObj.label,
+          paychecks: monthObj.paychecks,
+          expenses: monthObj.expenses,
+          startingBankBalance2026: appState.budgetData.startingBankBalance2026,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.warn("Firestore write fallback:", err);
+        appState.isCloudConnected = false;
+        appState.cloudErrorMessage = err.code === "permission-denied"
+          ? "Permission denied writing to Firestore."
+          : (err.message || "Write error.");
+        updateSyncIndicatorUI();
+      }
+    }
+
+    function updateSyncIndicatorUI() {
+      const dot = document.getElementById("syncStatusDot");
+      const codeLabel = document.getElementById("headerHouseholdCode");
+      const banner = document.getElementById("syncBanner");
+      const bannerTitle = document.getElementById("syncBannerTitle");
+      const bannerDesc = document.getElementById("syncBannerDesc");
+
+      if (codeLabel) codeLabel.textContent = appState.householdCode || "BT-2026-HOME";
+
+      if (appState.isCloudConnected) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        if (banner) {
+          banner.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-start gap-2.5";
+          bannerTitle.textContent = "Live Two-Phone Sync Connected";
+          bannerDesc.textContent = `Synced with Firestore under household code ${appState.householdCode}.`;
+        }
+      } else if (appState.cloudErrorMessage) {
+        dot.className = "w-2 h-2 rounded-full bg-rose-400";
+        if (banner) {
+          banner.className = "p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5";
+          bannerTitle.textContent = "Firestore Permission / Connection Notice (Saved Locally)";
+          bannerDesc.textContent = appState.cloudErrorMessage;
+        }
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        if (banner) {
+          banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5";
+          bannerTitle.textContent = "Local Offline Mode Active";
+          bannerDesc.textContent = "Changes are saved instantly on this phone. Paste your Firebase config below so Brandoe & Terrilyn's phones sync in real time.";
+        }
+      }
+    }
+
+    // Calculate monthly metrics and cumulative rolling bank balance from Jan 2026 through selected month
+    function computeMonthMetrics(monthKey) {
+      const month = appState.budgetData.months[monthKey];
+      const budgetIncome = month.paychecks.reduce((sum, p) => sum + (Number(p.baseline) || 0), 0);
+      const actualIncome = month.paychecks.reduce((sum, p) => sum + (Number(p.actual) || 0), 0);
+      const receivedIncome = month.paychecks.reduce((sum, p) => sum + (p.received ? (Number(p.actual) || 0) : 0), 0);
+      const receivedCount = month.paychecks.filter((p) => p.received && (Number(p.actual) > 0 || Number(p.baseline) > 0)).length;
+      const activeIncomeCount = month.paychecks.filter((p) => Number(p.actual) > 0 || Number(p.baseline) > 0).length;
+
+      const budgetExpenses = month.expenses.reduce((sum, e) => sum + (Number(e.baseline) || 0), 0);
+      const actualExpenses = month.expenses.reduce((sum, e) => sum + (Number(e.actual) || 0), 0);
+      const paidExpenses = month.expenses.reduce((sum, e) => sum + (e.paid ? (Number(e.actual) || 0) : 0), 0);
+      const unpaidExpenses = month.expenses.reduce((sum, e) => sum + (!e.paid ? (Number(e.actual) || 0) : 0), 0);
+      const paidCount = month.expenses.filter((e) => e.paid).length;
+      const totalBillsCount = month.expenses.length;
+
+      // Monthly Net Income = Total Actual Income - Total Actual Bills & Spend
+      const monthlyNet = actualIncome - actualExpenses;
+
+      return {
+        budgetIncome,
+        actualIncome,
+        receivedIncome,
+        receivedCount,
+        activeIncomeCount,
+        budgetExpenses,
+        actualExpenses,
+        paidExpenses,
+        unpaidExpenses,
+        paidCount,
+        totalBillsCount,
+        monthlyNet
+      };
+    }
+
+    function computeRollingBalances() {
+      let runningBalance = Number(appState.budgetData.startingBankBalance2026) || 0;
+      const rollingMap = {};
+
+      MONTHS_2026.forEach((m) => {
+        const priorRollover = runningBalance;
+        const metrics = computeMonthMetrics(m.key);
+        runningBalance = priorRollover + metrics.monthlyNet;
+        rollingMap[m.key] = {
+          priorRollover,
+          endingBankTotal: runningBalance,
+          ...metrics
+        };
+      });
+
+      return rollingMap;
+    }
+
+    function renderMonthPills() {
+      const container = document.getElementById("monthPillsContainer");
+      container.innerHTML = "";
+
+      MONTHS_2026.forEach((m) => {
+        const isSelected = m.key === appState.selectedMonth;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = m.short;
+        btn.className = isSelected
+          ? "px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-sm shrink-0 transition"
+          : "px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 shrink-0 transition";
+
+        btn.addEventListener("click", () => {
+          appState.selectedMonth = m.key;
+          if (appState.isCloudConnected) {
+            subscribeToMonthDocument(m.key);
+          }
+          renderAll();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSummaryCards(rollingMap) {
+      const current = rollingMap[appState.selectedMonth];
+      const monthMeta = MONTHS_2026.find((m) => m.key === appState.selectedMonth);
+
+      document.getElementById("summaryActualIncome").textContent = formatCurrency(current.actualIncome);
+      document.getElementById("summaryBudgetIncome").textContent = formatCurrency(current.budgetIncome);
+      document.getElementById("incomeReceivedBadge").textContent = `${current.receivedCount}/${current.activeIncomeCount} In`;
+
+      document.getElementById("summaryActualExpenses").textContent = formatCurrency(current.actualExpenses);
+      document.getElementById("summaryBudgetExpenses").textContent = formatCurrency(current.budgetExpenses);
+      document.getElementById("billsPaidCountBadge").textContent = `${current.paidCount}/${current.totalBillsCount} Paid`;
+
+      const netEl = document.getElementById("summaryNetIncome");
+      const netPill = document.getElementById("netStatusPill");
+      netEl.textContent = formatSignedCurrency(current.monthlyNet);
+      if (current.monthlyNet >= 0) {
+        netEl.className = "text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums";
+        netPill.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700";
+        netPill.textContent = "SURPLUS";
+      } else {
+        netEl.className = "text-xl sm:text-2xl font-extrabold text-rose-600 tabular-nums";
+        netPill.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700";
+        netPill.textContent = "DEFICIT";
+      }
+
+      document.getElementById("summaryRemainingUnpaid").textContent = formatCurrency(current.unpaidExpenses);
+      document.getElementById("janStartBalanceLabel").textContent = formatCurrency(appState.budgetData.startingBankBalance2026);
+      document.getElementById("summaryRollingBank").textContent = formatCurrency(current.endingBankTotal);
+      document.getElementById("summaryPriorRollover").textContent = formatCurrency(current.priorRollover);
+
+      // Sticky bottom bar
+      document.getElementById("stickyUnpaidLeft").textContent = formatCurrency(current.unpaidExpenses);
+      const stickyNetEl = document.getElementById("stickyMonthNet");
+      stickyNetEl.textContent = formatSignedCurrency(current.monthlyNet);
+      stickyNetEl.className = current.monthlyNet >= 0
+        ? "font-extrabold text-emerald-600 text-sm tabular-nums"
+        : "font-extrabold text-rose-600 text-sm tabular-nums";
+      document.getElementById("stickyRollingBank").textContent = formatCurrency(current.endingBankTotal);
+
+      // Progress section
+      document.getElementById("progressSectionTitle").textContent = `${monthMeta ? monthMeta.label : "2026"} Cashflow & Bill Progress`;
+      document.getElementById("progressPaidAmount").textContent = formatCurrency(current.paidExpenses);
+      document.getElementById("progressUnpaidAmount").textContent = formatCurrency(current.unpaidExpenses);
+
+      const totalPlanned = Math.max(current.actualExpenses, 1);
+      const paidPct = Math.min(100, Math.round((current.paidExpenses / totalPlanned) * 100));
+      const unpaidPct = Math.max(0, 100 - paidPct);
+      document.getElementById("budgetUtilizationPct").textContent = `${paidPct}% Paid`;
+      document.getElementById("barPaidSegment").style.width = `${paidPct}%`;
+      document.getElementById("barUnpaidSegment").style.width = `${unpaidPct}%`;
+
+      // Category breakdown mini bars
+      const monthObj = appState.budgetData.months[appState.selectedMonth];
+      const catTotals = {};
+      monthObj.expenses.forEach((exp) => {
+        if (!catTotals[exp.category]) {
+          catTotals[exp.category] = { baseline: 0, actual: 0 };
+        }
+        catTotals[exp.category].baseline += Number(exp.baseline) || 0;
+        catTotals[exp.category].actual += Number(exp.actual) || 0;
+      });
+
+      const breakdownContainer = document.getElementById("categoryBreakdownBars");
+      breakdownContainer.innerHTML = "";
+      Object.entries(catTotals)
+        .sort((a, b) => b[1].actual - a[1].actual)
+        .forEach(([catName, vals]) => {
+          const isOver = vals.actual > vals.baseline + 0.01;
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/60";
+          row.innerHTML = `
+            <span class="font-medium text-slate-700 truncate pr-2">${catName}</span>
+            <span class="tabular-nums font-bold ${isOver ? "text-rose-600" : "text-slate-800"}">
+              ${formatCurrency(vals.actual)} <span class="text-[10px] font-normal text-slate-400">/ ${formatCurrency(vals.baseline)}</span>
+            </span>
+          `;
+          breakdownContainer.appendChild(row);
+        });
+    }
+
+    function renderPaychecks() {
+      const monthObj = appState.budgetData.months[appState.selectedMonth];
+      const list = document.getElementById("paychecksList");
+      list.innerHTML = "";
+
+      let subActual = 0;
+      let subBudget = 0;
+
+      monthObj.paychecks.forEach((chk) => {
+        subActual += Number(chk.actual) || 0;
+        subBudget += Number(chk.baseline) || 0;
+
+        const row = document.createElement("div");
+        row.className = `px-4 py-3 flex items-center justify-between gap-3 transition ${chk.received ? "bg-emerald-50/30" : "bg-white"}`;
+
+        const ownerBadgeColor = chk.owner === "Brandoe"
+          ? "bg-sky-100 text-sky-800"
+          : chk.owner === "Terrilyn"
+            ? "bg-purple-100 text-purple-800"
+            : "bg-slate-100 text-slate-700";
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" data-toggle-paycheck="${chk.id}" aria-label="Toggle deposited status for ${chk.label}"
+              class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition shrink-0 ${
+                chk.received
+                  ? "bg-emerald-500 border-emerald-500 text-white shadow-xs"
+                  : "border-slate-300 bg-white text-transparent hover:border-emerald-400"
+              }">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-slate-800 truncate">${chk.label}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${ownerBadgeColor}">${chk.owner}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 flex items-center gap-2">
+                <span>${chk.payDay}</span>
+                <span>•</span>
+                <span>Base: ${formatCurrency(chk.baseline)}</span>
+                ${chk.received ? '<span class="text-emerald-600 font-semibold">• Deposited</span>' : ""}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" data-edit-paycheck="${chk.id}" class="text-right px-2.5 py-1.5 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition shrink-0">
+            <div class="text-sm font-extrabold tabular-nums ${chk.received ? "text-emerald-700" : "text-slate-900"}">
+              ${formatCurrency(chk.actual)}
+            </div>
+            <div class="text-[10px] text-slate-400 font-medium">Tap to edit</div>
+          </button>
+        `;
+
+        list.appendChild(row);
+      });
+
+      document.getElementById("paycheckSubtotalActual").textContent = formatCurrency(subActual);
+      document.getElementById("paycheckSubtotalBudget").textContent = `Est: ${formatCurrency(subBudget)}`;
+
+      // Attach listeners
+      list.querySelectorAll("[data-toggle-paycheck]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-paycheck");
+          const target = monthObj.paychecks.find((p) => p.id === id);
+          if (target) {
+            target.received = !target.received;
+            pushMonthToFirestore(appState.selectedMonth);
+            renderAll();
+            showToast(target.received ? `${target.label} marked Deposited` : `${target.label} unmarked`);
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-edit-paycheck]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-edit-paycheck");
+          const target = monthObj.paychecks.find((p) => p.id === id);
+          if (target) {
+            openQuickAmountModal("paycheck", target.id, target.label, target.baseline, target.actual);
+          }
+        });
+      });
+    }
+
+    function renderExpenses() {
+      const monthObj = appState.budgetData.months[appState.selectedMonth];
+      const list = document.getElementById("expensesList");
+      list.innerHTML = "";
+
+      const sorted = [...monthObj.expenses].sort((a, b) => (Number(a.dueDay) || 1) - (Number(b.dueDay) || 1));
+
+      const totalAll = sorted.length;
+      const totalPaid = sorted.filter((e) => e.paid).length;
+      const totalUnpaid = totalAll - totalPaid;
+
+      document.getElementById("countAll").textContent = totalAll;
+      document.getElementById("countUnpaid").textContent = totalUnpaid;
+      document.getElementById("countPaid").textContent = totalPaid;
+
+      const filtered = sorted.filter((item) => {
+        if (appState.filterStatus === "paid" && !item.paid) return false;
+        if (appState.filterStatus === "unpaid" && item.paid) return false;
+        if (appState.searchQuery.trim()) {
+          const q = appState.searchQuery.toLowerCase();
+          const matchName = item.name.toLowerCase().includes(q);
+          const matchCat = item.category.toLowerCase().includes(q);
+          if (!matchName && !matchCat) return false;
+        }
+        return true;
+      });
+
+      let baseSum = 0;
+      let actualSum = 0;
+      sorted.forEach((e) => {
+        baseSum += Number(e.baseline) || 0;
+        actualSum += Number(e.actual) || 0;
+      });
+      document.getElementById("footerBaselineTotal").textContent = formatCurrency(baseSum);
+      document.getElementById("footerActualTotal").textContent = formatCurrency(actualSum);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="p-8 text-center text-xs text-slate-500">
+            No bills match the current filter.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const variance = (Number(item.actual) || 0) - (Number(item.baseline) || 0);
+        let varianceBadge = "";
+        if (Math.abs(variance) >= 0.01) {
+          varianceBadge = variance > 0
+            ? `<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">+${formatCurrency(variance)}</span>`
+            : `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">${formatCurrency(variance)}</span>`;
+        }
+
+        const row = document.createElement("div");
+        row.className = `px-4 py-3 flex items-center justify-between gap-2.5 transition ${item.paid ? "bg-slate-50/70" : "bg-white"}`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <!-- One-Tap Paid Toggle Button -->
+            <button type="button" data-toggle-paid="${item.id}" aria-label="Toggle paid status for ${item.name}"
+              class="w-8 h-8 rounded-xl flex items-center justify-center border-2 transition shrink-0 active:scale-90 ${
+                item.paid
+                  ? "bg-emerald-500 border-emerald-500 text-white shadow-xs"
+                  : "border-slate-300 bg-white text-slate-300 hover:border-emerald-400"
+              }">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+
+            <!-- Bill Details -->
+            <div class="min-w-0 flex-1 cursor-pointer" data-edit-full="${item.id}">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">
+                  Due ${getOrdinalSuffix(item.dueDay)}
+                </span>
+                <span class="text-sm font-bold truncate ${item.paid ? "line-through text-slate-400" : "text-slate-900"}">
+                  ${item.name}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span>${item.category}</span>
+                ${item.autoPay ? '<span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 rounded">Auto-Pay</span>' : ""}
+                <span>• Base: ${formatCurrency(item.baseline)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Actual Amount & Quick Edit -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${varianceBadge}
+            <button type="button" data-quick-expense="${item.id}" class="text-right px-2.5 py-1.5 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition">
+              <div class="text-sm font-extrabold tabular-nums ${item.paid ? "text-slate-500" : "text-slate-900"}">
+                ${formatCurrency(item.actual)}
+              </div>
+              <div class="text-[10px] font-semibold ${item.paid ? "text-emerald-600" : "text-amber-600"}">
+                ${item.paid ? "PAID" : "UNPAID"}
+              </div>
+            </button>
+          </div>
+        `;
+
+        list.appendChild(row);
+      });
+
+      // Event listeners for Paid toggle, quick amount edit, and full item edit
+      list.querySelectorAll("[data-toggle-paid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-paid");
+          const item = monthObj.expenses.find((e) => e.id === id);
+          if (item) {
+            item.paid = !item.paid;
+            pushMonthToFirestore(appState.selectedMonth);
+            renderAll();
+            showToast(item.paid ? `Paid: ${item.name}` : `Marked Unpaid: ${item.name}`);
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-quick-expense]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-quick-expense");
+          const item = monthObj.expenses.find((e) => e.id === id);
+          if (item) {
+            openQuickAmountModal("expense", item.id, item.name, item.baseline, item.actual);
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-edit-full]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.getAttribute("data-edit-full");
+          const item = monthObj.expenses.find((e) => e.id === id);
+          if (item) {
+            openItemModal(item);
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderMonthPills();
+      const rollingMap = computeRollingBalances();
+      renderSummaryCards(rollingMap);
+      renderPaychecks();
+      renderExpenses();
+      updateSyncIndicatorUI();
+    }
+
+    // Modal Helpers
+    function closeAllModals() {
+      document.getElementById("itemModal").classList.add("hidden");
+      document.getElementById("amountModal").classList.add("hidden");
+      document.getElementById("syncModal").classList.add("hidden");
+    }
+
+    function openItemModal(existingItem = null) {
+      const modal = document.getElementById("itemModal");
+      const title = document.getElementById("itemModalTitle");
+      const deleteBtn = document.getElementById("deleteItemBtn");
+
+      if (existingItem) {
+        appState.editingItemId = existingItem.id;
+        title.textContent = "Edit Budget Item";
+        document.getElementById("editItemId").value = existingItem.id;
+        document.getElementById("itemCategory").value = existingItem.category;
+        document.getElementById("itemDueDay").value = existingItem.dueDay;
+        document.getElementById("itemName").value = existingItem.name;
+        document.getElementById("itemBaseline").value = existingItem.baseline;
+        document.getElementById("itemActual").value = existingItem.actual;
+        document.getElementById("itemAutoPay").checked = Boolean(existingItem.autoPay);
+        document.getElementById("itemPaid").checked = Boolean(existingItem.paid);
+        deleteBtn.classList.remove("hidden");
+      } else {
+        appState.editingItemId = null;
+        title.textContent = "Add New Budget Bill";
+        document.getElementById("editItemId").value = "";
+        document.getElementById("itemCategory").value = "Utilities";
+        document.getElementById("itemDueDay").value = 15;
+        document.getElementById("itemName").value = "";
+        document.getElementById("itemBaseline").value = "";
+        document.getElementById("itemActual").value = "";
+        document.getElementById("itemAutoPay").checked = false;
+        document.getElementById("itemPaid").checked = false;
+        deleteBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function openQuickAmountModal(type, id, titleText, baselineVal, currentActualVal) {
+      appState.quickEditTarget = { type, id };
+      document.getElementById("amountModalTitle").textContent = titleText;
+      document.getElementById("amountModalSubtitle").textContent =
+        type === "startBalance"
+          ? "Set your January 1, 2026 opening checking balance"
+          : `Baseline Budget: ${formatCurrency(baselineVal)}`;
+      const input = document.getElementById("quickAmountInput");
+      input.value = Number(currentActualVal).toFixed(2);
+      document.getElementById("amountModal").classList.remove("hidden");
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 40);
+    }
+
+    // Wire Global UI Event Listeners
+    function setupEventListeners() {
+      document.querySelectorAll(".close-modal-btn").forEach((btn) => {
+        btn.addEventListener("click", closeAllModals);
+      });
+
+      // Filter tabs
+      document.querySelectorAll(".filter-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.filterStatus = btn.getAttribute("data-filter");
+          document.querySelectorAll(".filter-tab-btn").forEach((b) => {
+            b.className = "filter-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+          });
+          btn.className = "filter-tab-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition";
+          renderExpenses();
+        });
+      });
+
+      // Search input
+      document.getElementById("searchBillsInput").addEventListener("input", (e) => {
+        appState.searchQuery = e.target.value;
+        renderExpenses();
+      });
+
+      // Edit Jan 1 Starting Bank Balance
+      document.getElementById("editStartBalanceBtn").addEventListener("click", () => {
+        openQuickAmountModal(
+          "startBalance",
+          "jan-start",
+          "Jan 1, 2026 Starting Balance",
+          appState.budgetData.startingBankBalance2026,
+          appState.budgetData.startingBankBalance2026
+        );
+      });
+
+      // Quick Amount Form Submit
+      document.getElementById("amountForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = parseFloat(document.getElementById("quickAmountInput").value);
+        if (isNaN(val) || !appState.quickEditTarget) return;
+
+        const monthObj = appState.budgetData.months[appState.selectedMonth];
+        if (appState.quickEditTarget.type === "startBalance") {
+          appState.budgetData.startingBankBalance2026 = val;
+        } else if (appState.quickEditTarget.type === "paycheck") {
+          const chk = monthObj.paychecks.find((p) => p.id === appState.quickEditTarget.id);
+          if (chk) chk.actual = val;
+        } else if (appState.quickEditTarget.type === "expense") {
+          const exp = monthObj.expenses.find((item) => item.id === appState.quickEditTarget.id);
+          if (exp) exp.actual = val;
+        }
+
+        pushMonthToFirestore(appState.selectedMonth);
+        closeAllModals();
+        renderAll();
+        showToast("Updated amount");
+      });
+
+      // Add New Bill Modal Button
+      document.getElementById("openAddExpenseBtn").addEventListener("click", () => {
+        openItemModal(null);
+      });
+
+      // Save Add/Edit Bill Form
+      document.getElementById("itemForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const monthObj = appState.budgetData.months[appState.selectedMonth];
+        const category = document.getElementById("itemCategory").value;
+        const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById("itemDueDay").value, 10) || 1));
+        const name = document.getElementById("itemName").value.trim();
+        const baseline = parseFloat(document.getElementById("itemBaseline").value) || 0;
+        const actual = parseFloat(document.getElementById("itemActual").value) || 0;
+        const autoPay = document.getElementById("itemAutoPay").checked;
+        const paid = document.getElementById("itemPaid").checked;
+
+        if (!name) return;
+
+        if (appState.editingItemId) {
+          const existing = monthObj.expenses.find((item) => item.id === appState.editingItemId);
+          if (existing) {
+            existing.category = category;
+            existing.dueDay = dueDay;
+            existing.name = name;
+            existing.baseline = baseline;
+            existing.actual = actual;
+            existing.autoPay = autoPay;
+            existing.paid = paid;
+          }
+          showToast(`Updated ${name}`);
+        } else {
+          monthObj.expenses.push({
+            id: "exp-" + Date.now(),
+            category,
+            name,
+            dueDay,
+            baseline,
+            actual,
+            autoPay,
+            paid
+          });
+          showToast(`Added ${name}`);
+        }
+
+        pushMonthToFirestore(appState.selectedMonth);
+        closeAllModals();
+        renderAll();
+      });
+
+      // Delete Item Button
+      document.getElementById("deleteItemBtn").addEventListener("click", () => {
+        if (!appState.editingItemId) return;
+        const monthObj = appState.budgetData.months[appState.selectedMonth];
+        monthObj.expenses = monthObj.expenses.filter((item) => item.id !== appState.editingItemId);
+        pushMonthToFirestore(appState.selectedMonth);
+        closeAllModals();
+        renderAll();
+        showToast("Deleted budget item");
+      });
+
+      // Copy Current Month Baseline to Next Month
+      document.getElementById("copyToNextMonthBtn").addEventListener("click", () => {
+        const idx = MONTHS_2026.findIndex((m) => m.key === appState.selectedMonth);
+        if (idx === -1 || idx >= MONTHS_2026.length - 1) {
+          showToast("Already on December 2026");
+          return;
+        }
+        const nextMonthMeta = MONTHS_2026[idx + 1];
+        const currentMonth = appState.budgetData.months[appState.selectedMonth];
+
+        appState.budgetData.months[nextMonthMeta.key] = {
+          monthKey: nextMonthMeta.key,
+          label: nextMonthMeta.label,
+          paychecks: currentMonth.paychecks.map((p) => ({
+            ...p,
+            actual: p.baseline,
+            received: false
+          })),
+          expenses: currentMonth.expenses.map((e) => ({
+            ...e,
+            actual: e.baseline,
+            paid: false
+          }))
+        };
+
+        appState.selectedMonth = nextMonthMeta.key;
+        pushMonthToFirestore(nextMonthMeta.key);
+        if (appState.isCloudConnected) {
+          subscribeToMonthDocument(nextMonthMeta.key);
+        }
+        renderAll();
+        showToast(`Copied baseline to ${nextMonthMeta.label}`);
+      });
+
+      // Sync Modal Triggers
+      document.getElementById("openSyncModalBtn").addEventListener("click", () => {
+        document.getElementById("householdCodeInput").value = appState.householdCode;
+        document.getElementById("firebaseConfigInput").value = appState.firebaseConfigRaw;
+        updateSyncIndicatorUI();
+        document.getElementById("syncModal").classList.remove("hidden");
+      });
+
+      document.getElementById("copyCodeBtn").addEventListener("click", () => {
+        const input = document.getElementById("householdCodeInput");
+        input.select();
+        document.execCommand("copy");
+        showToast("Copied household code!");
+      });
+
+      document.getElementById("saveSyncSettingsBtn").addEventListener("click", async () => {
+        const newCode = document.getElementById("householdCodeInput").value.trim().toUpperCase() || "BT-2026-HOME";
+        const newConfig = document.getElementById("firebaseConfigInput").value.trim();
+
+        appState.householdCode = newCode;
+        appState.firebaseConfigRaw = newConfig;
+        persistLocal();
+        await initFirestoreSync();
+        renderAll();
+        showToast("Sync settings saved");
+      });
+
+      document.getElementById("resetDemoDataBtn").addEventListener("click", () => {
+        appState.budgetData = createDefault2026Dataset();
+        persistLocal();
+        pushMonthToFirestore(appState.selectedMonth);
+        renderAll();
+        closeAllModals();
+        showToast("Reset to 2026 baseline data");
+      });
+    }
+
+    // Boot App
+    setupEventListeners();
+    renderAll();
+    initFirestoreSync();
+  </script>
+</body>
+</html>
