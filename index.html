@@ -178,14 +178,14 @@
       </div>
     </section>
 
-    <!-- 2026 Budget Categories, Due Dates & One-Tap Paid Toggles -->
+    <!-- 2026 Budget Categories, Due Dates & One-Tap Paid / Cleared Toggles -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
       <!-- Header & Controls -->
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-slate-800">Monthly Bills &amp; Budget Categories</h2>
-            <p class="text-[11px] text-slate-500">Sorted by due date • One-tap Paid toggle</p>
+            <p class="text-[11px] text-slate-500">Yellow = Paid (Pending) • Green = Cleared</p>
           </div>
           <div class="flex items-center gap-1.5">
             <button id="copyToNextMonthBtn" type="button" title="Copy current month's baseline budget structure to next month" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 transition">
@@ -199,19 +199,22 @@
 
         <!-- Filter Tabs & Search -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-          <div class="inline-flex rounded-xl bg-slate-200/70 p-1 self-start">
-            <button type="button" data-filter="all" class="filter-tab-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+          <div class="inline-flex rounded-xl bg-slate-200/70 p-1 self-start flex-wrap gap-0.5">
+            <button type="button" data-filter="all" class="filter-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
               All (<span id="countAll">0</span>)
             </button>
-            <button type="button" data-filter="unpaid" class="filter-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            <button type="button" data-filter="unpaid" class="filter-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
               Unpaid (<span id="countUnpaid">0</span>)
             </button>
-            <button type="button" data-filter="paid" class="filter-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            <button type="button" data-filter="pending" class="filter-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              Pending (<span id="countPending">0</span>)
+            </button>
+            <button type="button" data-filter="paid" class="filter-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
               Paid (<span id="countPaid">0</span>)
             </button>
           </div>
 
-          <div class="relative flex-1 sm:max-w-[210px]">
+          <div class="relative flex-1 sm:max-w-[200px]">
             <input id="searchBillsInput" type="text" placeholder="Filter bill or category..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" />
             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
@@ -306,14 +309,18 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between pt-1">
+        <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
           <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
             <input id="itemAutoPay" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
-            <span>Auto-Pay Enabled</span>
+            <span>Auto-Pay</span>
           </label>
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer">
+            <input id="itemPending" type="checkbox" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <span>Paid (Yellow / Pending)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 cursor-pointer">
             <input id="itemPaid" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
-            <span>Mark as Paid</span>
+            <span>Cleared (Green)</span>
           </label>
         </div>
 
@@ -515,7 +522,7 @@
     function createDefault2026Dataset() {
       const months = {};
       MONTHS_2026.forEach((m, idx) => {
-        // Months Jan-Nov default to paid/deposited; Dec defaults to first paycheck + early bills paid
+        // Months Jan-Nov default to cleared/deposited; Dec defaults to first paycheck + early bills cleared
         const isPastMonth = idx < 11;
         const overrides = MONTHLY_ACTUAL_OVERRIDES[m.key] || {};
 
@@ -532,7 +539,8 @@
             return {
               ...e,
               actual: actualVal,
-              paid: isPastMonth ? true : e.dueDay <= 8
+              paid: isPastMonth ? true : e.dueDay <= 8,
+              pending: false
             };
           })
         };
@@ -625,7 +633,7 @@
     function parseFirebaseConfig(raw) {
       if (!raw || !raw.trim()) return null;
       try {
-        // First extract key-value pairs directly so pasted JS snippets, comments, or trailing lines never fail
+        // Extract key-value pairs directly so pasted JS snippets, comments, or trailing lines never fail
         const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "measurementId"];
         const extracted = {};
         keys.forEach((k) => {
@@ -821,9 +829,9 @@
 
       const budgetExpenses = month.expenses.reduce((sum, e) => sum + (Number(e.baseline) || 0), 0);
       const actualExpenses = month.expenses.reduce((sum, e) => sum + (Number(e.actual) || 0), 0);
-      const paidExpenses = month.expenses.reduce((sum, e) => sum + (e.paid ? (Number(e.actual) || 0) : 0), 0);
-      const unpaidExpenses = month.expenses.reduce((sum, e) => sum + (!e.paid ? (Number(e.actual) || 0) : 0), 0);
-      const paidCount = month.expenses.filter((e) => e.paid).length;
+      const paidExpenses = month.expenses.reduce((sum, e) => sum + ((e.paid || e.pending) ? (Number(e.actual) || 0) : 0), 0);
+      const unpaidExpenses = month.expenses.reduce((sum, e) => sum + ((!e.paid && !e.pending) ? (Number(e.actual) || 0) : 0), 0);
+      const paidCount = month.expenses.filter((e) => e.paid || e.pending).length;
       const totalBillsCount = month.expenses.length;
 
       // Monthly Net Income = Total Actual Income - Total Actual Bills & Spend
@@ -1062,16 +1070,19 @@
       const sorted = [...monthObj.expenses].sort((a, b) => (Number(a.dueDay) || 1) - (Number(b.dueDay) || 1));
 
       const totalAll = sorted.length;
-      const totalPaid = sorted.filter((e) => e.paid).length;
-      const totalUnpaid = totalAll - totalPaid;
+      const totalCleared = sorted.filter((e) => e.paid && !e.pending).length;
+      const totalPending = sorted.filter((e) => e.pending).length;
+      const totalUnpaid = sorted.filter((e) => !e.paid && !e.pending).length;
 
       document.getElementById("countAll").textContent = totalAll;
       document.getElementById("countUnpaid").textContent = totalUnpaid;
-      document.getElementById("countPaid").textContent = totalPaid;
+      document.getElementById("countPending").textContent = totalPending;
+      document.getElementById("countPaid").textContent = totalCleared;
 
       const filtered = sorted.filter((item) => {
-        if (appState.filterStatus === "paid" && !item.paid) return false;
-        if (appState.filterStatus === "unpaid" && item.paid) return false;
+        if (appState.filterStatus === "paid" && (!item.paid || item.pending)) return false;
+        if (appState.filterStatus === "pending" && !item.pending) return false;
+        if (appState.filterStatus === "unpaid" && (item.paid || item.pending)) return false;
         if (appState.searchQuery.trim()) {
           const q = appState.searchQuery.toLowerCase();
           const matchName = item.name.toLowerCase().includes(q);
@@ -1108,17 +1119,24 @@
             : `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">${formatCurrency(variance)}</span>`;
         }
 
+        const isPending = Boolean(item.pending);
+        const isCleared = Boolean(item.paid) && !isPending;
+
         const row = document.createElement("div");
-        row.className = `px-4 py-3 flex items-center justify-between gap-2.5 transition ${item.paid ? "bg-slate-50/70" : "bg-white"}`;
+        row.className = `px-4 py-3 flex items-center justify-between gap-2.5 transition ${
+          isCleared ? "bg-slate-50/70" : isPending ? "bg-yellow-50/50" : "bg-white"
+        }`;
 
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <!-- One-Tap Paid Toggle Button -->
-            <button type="button" data-toggle-paid="${item.id}" aria-label="Toggle paid status for ${item.name}"
+            <!-- Three-State Checkbox: Unpaid -> Yellow (Paid/Pending) -> Green (Cleared) -->
+            <button type="button" data-toggle-paid="${item.id}" aria-label="Cycle paid and cleared status for ${item.name}"
               class="w-8 h-8 rounded-xl flex items-center justify-center border-2 transition shrink-0 active:scale-90 ${
-                item.paid
+                isCleared
                   ? "bg-emerald-500 border-emerald-500 text-white shadow-xs"
-                  : "border-slate-300 bg-white text-slate-300 hover:border-emerald-400"
+                  : isPending
+                    ? "bg-yellow-400 border-yellow-500 text-slate-900 shadow-xs"
+                    : "border-slate-300 bg-white text-slate-300 hover:border-yellow-400"
               }">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -1131,7 +1149,7 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">
                   Due ${getOrdinalSuffix(item.dueDay)}
                 </span>
-                <span class="text-sm font-bold truncate ${item.paid ? "line-through text-slate-400" : "text-slate-900"}">
+                <span class="text-sm font-bold truncate ${isCleared ? "line-through text-slate-400" : "text-slate-900"}">
                   ${item.name}
                 </span>
               </div>
@@ -1143,33 +1161,77 @@
             </div>
           </div>
 
-          <!-- Right Actual Amount & Quick Edit -->
+          <!-- Right Actual Amount & Cleared / Pending Toggle -->
           <div class="flex items-center gap-1.5 shrink-0">
             ${varianceBadge}
-            <button type="button" data-quick-expense="${item.id}" class="text-right px-2.5 py-1.5 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition">
-              <div class="text-sm font-extrabold tabular-nums ${item.paid ? "text-slate-500" : "text-slate-900"}">
-                ${formatCurrency(item.actual)}
-              </div>
-              <div class="text-[10px] font-semibold ${item.paid ? "text-emerald-600" : "text-amber-600"}">
-                ${item.paid ? "PAID" : "UNPAID"}
-              </div>
-            </button>
+            <div class="flex flex-col items-end">
+              <button type="button" data-quick-expense="${item.id}" class="text-right px-2 py-0.5 rounded-lg hover:bg-slate-100 active:bg-slate-200 transition">
+                <div class="text-sm font-extrabold tabular-nums ${isCleared ? "text-slate-500" : "text-slate-900"}">
+                  ${formatCurrency(item.actual)}
+                </div>
+              </button>
+              <button type="button" data-toggle-pending="${item.id}" title="Toggle Pending (Yellow) vs Cleared (Green)"
+                class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide transition active:scale-95 ${
+                  isPending
+                    ? "bg-yellow-100 text-yellow-900 border border-yellow-400"
+                    : isCleared
+                      ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                      : "bg-slate-100 text-slate-600 hover:bg-yellow-50 hover:text-yellow-800 border border-slate-200"
+                }">
+                ${isPending ? "PAID • PENDING" : isCleared ? "CLEARED" : "UNPAID"}
+              </button>
+            </div>
           </div>
         `;
 
         list.appendChild(row);
       });
 
-      // Event listeners for Paid toggle, quick amount edit, and full item edit
+      // Checkbox cycles: Unpaid -> Paid/Pending (Yellow) -> Cleared (Green) -> Unpaid
       list.querySelectorAll("[data-toggle-paid]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-toggle-paid");
           const item = monthObj.expenses.find((e) => e.id === id);
           if (item) {
-            item.paid = !item.paid;
+            if (!item.paid && !item.pending) {
+              // Step 1: Unpaid -> Paid (Yellow / Pending)
+              item.paid = true;
+              item.pending = true;
+              showToast(`Paid (Pending Clear): ${item.name}`);
+            } else if (item.pending) {
+              // Step 2: Paid/Pending (Yellow) -> Cleared (Green)
+              item.paid = true;
+              item.pending = false;
+              showToast(`Cleared Bank: ${item.name}`);
+            } else {
+              // Step 3: Cleared (Green) -> Unpaid
+              item.paid = false;
+              item.pending = false;
+              showToast(`Marked Unpaid: ${item.name}`);
+            }
             pushMonthToFirestore(appState.selectedMonth);
             renderAll();
-            showToast(item.paid ? `Paid: ${item.name}` : `Marked Unpaid: ${item.name}`);
+          }
+        });
+      });
+
+      // Status pill toggles directly between Paid/Pending (Yellow) and Cleared (Green)
+      list.querySelectorAll("[data-toggle-pending]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-pending");
+          const item = monthObj.expenses.find((e) => e.id === id);
+          if (item) {
+            if (!item.pending) {
+              item.pending = true;
+              item.paid = true;
+              showToast(`Paid (Pending Clear): ${item.name}`);
+            } else {
+              item.pending = false;
+              item.paid = true;
+              showToast(`Cleared Bank: ${item.name}`);
+            }
+            pushMonthToFirestore(appState.selectedMonth);
+            renderAll();
           }
         });
       });
@@ -1226,7 +1288,8 @@
         document.getElementById("itemBaseline").value = existingItem.baseline;
         document.getElementById("itemActual").value = existingItem.actual;
         document.getElementById("itemAutoPay").checked = Boolean(existingItem.autoPay);
-        document.getElementById("itemPaid").checked = Boolean(existingItem.paid);
+        document.getElementById("itemPending").checked = Boolean(existingItem.pending);
+        document.getElementById("itemPaid").checked = Boolean(existingItem.paid) && !Boolean(existingItem.pending);
         deleteBtn.classList.remove("hidden");
       } else {
         appState.editingItemId = null;
@@ -1238,6 +1301,7 @@
         document.getElementById("itemBaseline").value = "";
         document.getElementById("itemActual").value = "";
         document.getElementById("itemAutoPay").checked = false;
+        document.getElementById("itemPending").checked = false;
         document.getElementById("itemPaid").checked = false;
         deleteBtn.classList.add("hidden");
       }
@@ -1272,9 +1336,9 @@
         btn.addEventListener("click", () => {
           appState.filterStatus = btn.getAttribute("data-filter");
           document.querySelectorAll(".filter-tab-btn").forEach((b) => {
-            b.className = "filter-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+            b.className = "filter-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
           });
-          btn.className = "filter-tab-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition";
+          btn.className = "filter-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition";
           renderExpenses();
         });
       });
@@ -1324,6 +1388,16 @@
         openItemModal(null);
       });
 
+      // Keep Paid (Yellow/Pending) and Cleared (Green) checkboxes mutually exclusive in modal
+      const pendingCheckbox = document.getElementById("itemPending");
+      const clearedCheckbox = document.getElementById("itemPaid");
+      pendingCheckbox.addEventListener("change", () => {
+        if (pendingCheckbox.checked) clearedCheckbox.checked = false;
+      });
+      clearedCheckbox.addEventListener("change", () => {
+        if (clearedCheckbox.checked) pendingCheckbox.checked = false;
+      });
+
       // Save Add/Edit Bill Form
       document.getElementById("itemForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1334,7 +1408,9 @@
         const baseline = parseFloat(document.getElementById("itemBaseline").value) || 0;
         const actual = parseFloat(document.getElementById("itemActual").value) || 0;
         const autoPay = document.getElementById("itemAutoPay").checked;
-        const paid = document.getElementById("itemPaid").checked;
+        const pending = document.getElementById("itemPending").checked;
+        const cleared = document.getElementById("itemPaid").checked;
+        const paid = pending || cleared;
 
         if (!name) return;
 
@@ -1347,6 +1423,7 @@
             existing.baseline = baseline;
             existing.actual = actual;
             existing.autoPay = autoPay;
+            existing.pending = pending;
             existing.paid = paid;
           }
           showToast(`Updated ${name}`);
@@ -1359,6 +1436,7 @@
             baseline,
             actual,
             autoPay,
+            pending,
             paid
           });
           showToast(`Added ${name}`);
@@ -1401,6 +1479,7 @@
           expenses: currentMonth.expenses.map((e) => ({
             ...e,
             actual: e.baseline,
+            pending: false,
             paid: false
           }))
         };
