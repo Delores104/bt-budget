@@ -625,18 +625,29 @@
     function parseFirebaseConfig(raw) {
       if (!raw || !raw.trim()) return null;
       try {
-        // Support both strict JSON and JS object literal pasted from Firebase Console
+        // First extract key-value pairs directly so pasted JS snippets, comments, or trailing lines never fail
+        const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "measurementId"];
+        const extracted = {};
+        keys.forEach((k) => {
+          const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+          const match = raw.match(regex);
+          if (match && match[1]) {
+            extracted[k] = match[1].trim();
+          }
+        });
+        if (extracted.apiKey && extracted.projectId) {
+          return extracted;
+        }
+
+        // Fallback JSON parsing
         let cleaned = raw.trim();
         const braceStart = cleaned.indexOf("{");
         const braceEnd = cleaned.lastIndexOf("}");
         if (braceStart !== -1 && braceEnd !== -1) {
           cleaned = cleaned.slice(braceStart, braceEnd + 1);
         }
-        // Quote unquoted object keys safely
         cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
-        // Replace single quotes with double quotes
         cleaned = cleaned.replace(/'/g, '"');
-        // Remove trailing commas
         cleaned = cleaned.replace(/,\s*}/g, "}");
         return JSON.parse(cleaned);
       } catch (e) {
@@ -652,10 +663,17 @@
         unsubscribeSnapshot = null;
       }
 
+      if (!appState.firebaseConfigRaw || !appState.firebaseConfigRaw.trim()) {
+        appState.isCloudConnected = false;
+        appState.cloudErrorMessage = "";
+        updateSyncIndicatorUI();
+        return;
+      }
+
       const config = parseFirebaseConfig(appState.firebaseConfigRaw);
       if (!config || !config.apiKey || !config.projectId) {
         appState.isCloudConnected = false;
-        appState.cloudErrorMessage = "";
+        appState.cloudErrorMessage = "Could not read apiKey or projectId from the pasted text. Please paste the firebaseConfig block from Firebase Project Settings.";
         updateSyncIndicatorUI();
         return;
       }
