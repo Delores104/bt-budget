@@ -17,7 +17,6 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Hide scrollbars on horizontal month pill scroller */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -25,7 +24,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Smooth tabular numbers for currency alignment */
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -114,14 +112,14 @@
       <!-- Card 4: Rolling Bank Total -->
       <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 shadow-sm border border-slate-700">
         <div class="flex items-center justify-between mb-1">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Rolling Bank Total</span>
-          <button id="editStartBalanceBtn" type="button" title="Edit Jan 1 Starting Bank Balance" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-emerald-300 transition">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Month Bank Total</span>
+          <button id="editStartBalanceBtn" type="button" title="Edit Starting Bank Balance" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-emerald-300 transition">
             Start: <span id="janStartBalanceLabel">$4,250</span>
           </button>
         </div>
         <div id="summaryRollingBank" class="text-xl sm:text-2xl font-extrabold text-emerald-400 tabular-nums">$0.00</div>
         <div class="text-xs text-slate-400 mt-1 flex items-center justify-between">
-          <span>Prior Roll-Over:</span>
+          <span>Carry-Over Income:</span>
           <span id="summaryPriorRollover" class="font-semibold text-slate-200 tabular-nums">$0.00</span>
         </div>
       </div>
@@ -188,8 +186,8 @@
             <p class="text-[11px] text-slate-500">Yellow = Paid (Pending) • Green = Cleared</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="copyToNextMonthBtn" type="button" title="Copy current month's baseline budget structure to next month" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 transition">
-              Copy &rarr; Next
+            <button id="copyToNextMonthBtn" type="button" title="Carry over Total Income to next month" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              Carry Income &rarr; Next
             </button>
             <button id="openAddExpenseBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-sm flex items-center gap-1">
               <span>+ Add Bill</span>
@@ -244,16 +242,16 @@
   <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
     <div class="max-w-[680px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
       <div>
+        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Total Income</span>
+        <span id="stickyTotalIncome" class="font-extrabold text-slate-900 text-sm tabular-nums">$0.00</span>
+      </div>
+      <div class="text-center">
         <span class="text-slate-500 block text-[10px] uppercase font-semibold">Unpaid Bills Left</span>
         <span id="stickyUnpaidLeft" class="font-extrabold text-amber-600 text-sm tabular-nums">$0.00</span>
       </div>
-      <div class="text-center">
+      <div class="text-right">
         <span class="text-slate-500 block text-[10px] uppercase font-semibold">Month Net</span>
         <span id="stickyMonthNet" class="font-extrabold text-emerald-600 text-sm tabular-nums">+$0.00</span>
-      </div>
-      <div class="text-right">
-        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Rolling Bank</span>
-        <span id="stickyRollingBank" class="font-extrabold text-slate-900 text-sm tabular-nums">$0.00</span>
       </div>
     </div>
   </div>
@@ -280,7 +278,9 @@
               <option value="Housing">Housing</option>
               <option value="Utilities">Utilities</option>
               <option value="Auto & Fuel">Auto &amp; Fuel</option>
-              <option value="Food & Household">Food &amp; Household</option>
+              <option value="Groceries">Groceries</option>
+              <option value="Household">Household</option>
+              <option value="Dining & Date Nights">Dining &amp; Date Nights</option>
               <option value="Credit Cards">Credit Cards</option>
               <option value="Subscriptions">Subscriptions</option>
               <option value="Medical & Health">Medical &amp; Health</option>
@@ -300,13 +300,18 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Baseline Budget ($)</label>
-            <input id="itemBaseline" type="number" step="0.01" min="0" placeholder="0.00" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Baseline Budget ($) <span class="font-normal text-slate-400">(Optional)</span></label>
+            <input id="itemBaseline" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Amount ($)</label>
             <input id="itemActual" type="number" step="0.01" min="0" placeholder="0.00" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Comment / Notes <span class="font-normal text-slate-400">(Optional)</span></label>
+          <input id="itemComment" type="text" placeholder="e.g., Paid via Chase card, confirmation #1234..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
         </div>
 
         <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
@@ -369,14 +374,51 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: Shared Household Code & Firebase Firestore Sync Setup        -->
+  <!-- MODAL 2B: Pay Bill Again Confirmation Modal                           -->
+  <!-- ===================================================================== -->
+  <div id="payAgainModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-amber-500 text-slate-950 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          Bill Already Paid This Month
+        </h3>
+        <button type="button" class="close-modal-btn text-slate-900/70 hover:text-slate-950">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p id="payAgainMessage" class="text-xs text-slate-700 leading-relaxed">
+          You have already marked this bill as paid for this month. Do you want to pay it again or reset its status?
+        </p>
+        <div class="flex flex-col gap-2 pt-1">
+          <button id="confirmPayAgainBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-yellow-400 hover:bg-yellow-500 text-slate-950 transition">
+            Yes — Pay Again (Mark Pending Yellow)
+          </button>
+          <button id="confirmUnpayBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Reset to Unpaid
+          </button>
+          <button type="button" class="close-modal-btn w-full py-1.5 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800">
+            Keep as Cleared (Cancel)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Firebase Firestore Household Sync Modal                      -->
   <!-- ===================================================================== -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold">Two-Phone Sync &amp; Household Code</h3>
-          <p class="text-[11px] text-slate-400">HomeStock Architecture • Firestore Live Sync</p>
+          <h3 class="text-base font-bold">Two-Phone Live Sync</h3>
+          <p class="text-[11px] text-slate-400">Connect Brandoe &amp; Terrilyn's phones via Firestore</p>
         </div>
         <button type="button" class="close-modal-btn text-slate-400 hover:text-white p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -385,52 +427,60 @@
         </button>
       </div>
 
-      <div class="p-5 space-y-4 overflow-y-auto text-sm">
-        <!-- Status Banner -->
-        <div id="syncBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+      <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <!-- Connection Status Banner -->
+        <div id="syncBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
           <div>
-            <p class="font-bold" id="syncBannerTitle">Local Offline Mode Active</p>
-            <p class="text-amber-800 mt-0.5" id="syncBannerDesc">Changes are saved instantly on this phone. Paste your Firebase config below so Brandoe &amp; Terrilyn's phones sync in real time.</p>
+            <div id="syncBannerTitle" class="font-bold">Local Offline Mode Active</div>
+            <div id="syncBannerDesc" class="mt-0.5 leading-relaxed">Changes save locally on this device. Paste your Firebase config below so both phones sync live.</div>
           </div>
         </div>
 
         <!-- Shared Household Code -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Shared Household Code</label>
+          <label class="block font-bold text-slate-700 mb-1">Shared Household Code</label>
           <div class="flex gap-2">
-            <input id="householdCodeInput" type="text" value="BT-2026-HOME" class="flex-1 px-3 py-2 font-mono font-bold uppercase text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-            <button id="copyCodeBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">
+            <input id="householdCodeInput" type="text" value="BT-2026-HOME" class="flex-1 px-3 py-2 font-mono font-bold uppercase bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <button id="copyCodeBtn" type="button" class="px-3 py-2 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
               Copy
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">Firestore Path: <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">budgets/{code}/months/{YYYY-MM}</code></p>
+          <p class="text-[11px] text-slate-500 mt-1">Use the exact same code on both phones (Firestore path: <code class="bg-slate-100 px-1 rounded">budgets/{code}/months/2026-MM</code>).</p>
         </div>
 
-        <!-- Firebase Config Input -->
+        <!-- Firebase Web Config JSON / Snippet -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Web App Config (JSON or JS Object)</label>
-          <textarea id="firebaseConfigInput" rows="5" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}' class="w-full px-3 py-2 font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
-          <p class="text-[11px] text-slate-500 mt-1">Paste the exact same Firebase config object used in your HomeStock app.</p>
+          <label class="block font-bold text-slate-700 mb-1">Firebase Web App Config (from HomeStock Project)</label>
+          <textarea id="firebaseConfigInput" rows="5" placeholder='Paste firebaseConfig = { apiKey: "...", projectId: "...", ... } here' class="w-full px-3 py-2 font-mono text-[11px] bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- Data Utility Actions -->
-        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button id="resetDemoDataBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
-            Reset 2026 Baseline Data
+        <!-- Import & Export Budget Backup -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-800">Backup, Export &amp; Import Data</div>
+          <p class="text-[11px] text-slate-500">Download a JSON backup of all 12 months or restore from a saved file.</p>
+          <div class="flex items-center gap-2">
+            <button id="exportDataBtn" type="button" class="flex-1 py-2 px-3 rounded-xl font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center justify-center gap-1.5">
+              <span>Export JSON</span>
+            </button>
+            <button id="importDataBtn" type="button" class="flex-1 py-2 px-3 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center justify-center gap-1.5">
+              <span>Import JSON</span>
+            </button>
+            <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="resetDemoDataBtn" type="button" class="px-3 py-2 rounded-xl font-semibold text-rose-600 hover:bg-rose-50 transition">
+            Reset 2026 Baseline
           </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" class="close-modal-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+          <div class="flex items-center gap-2">
+            <button type="button" class="close-modal-btn px-4 py-2 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
               Close
             </button>
-            <button id="saveSyncSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm">
+            <button id="saveSyncSettingsBtn" type="button" class="px-4 py-2 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
               Save &amp; Connect
             </button>
           </div>
@@ -476,6 +526,7 @@
     ];
 
     const BASELINE_PAYCHECKS = [
+      { id: "beginning-balance", label: "Beginning Balance", owner: "Joint", payDay: "1st of Mo", baseline: 0.00 },
       { id: "brandoe-1", label: "Brandoe Check #1", owner: "Brandoe", payDay: "1st Fri", baseline: 2150.00 },
       { id: "terrilyn-1", label: "Terrilyn Check #1", owner: "Terrilyn", payDay: "1st Fri", baseline: 1725.00 },
       { id: "brandoe-2", label: "Brandoe Check #2", owner: "Brandoe", payDay: "3rd Fri", baseline: 2150.00 },
@@ -484,71 +535,65 @@
     ];
 
     const BASELINE_EXPENSES = [
-      { id: "exp-mortgage", category: "Housing", name: "Mortgage / Home Loan", dueDay: 1, baseline: 2185.00, autoPay: true },
-      { id: "exp-hoa", category: "Housing", name: "HOA Dues", dueDay: 1, baseline: 65.00, autoPay: true },
-      { id: "exp-groceries-1", category: "Food & Household", name: "Groceries & Household (Weeks 1-2)", dueDay: 5, baseline: 425.00, autoPay: false },
-      { id: "exp-auto-1", category: "Auto & Fuel", name: "Brandoe Vehicle Note", dueDay: 8, baseline: 465.00, autoPay: true },
-      { id: "exp-water", category: "Utilities", name: "Town of Clayton Water & Sewer", dueDay: 10, baseline: 95.00, autoPay: true },
-      { id: "exp-internet", category: "Utilities", name: "Spectrum Fiber Internet", dueDay: 12, baseline: 84.99, autoPay: true },
-      { id: "exp-auto-ins", category: "Auto & Fuel", name: "Auto Insurance (2 Vehicles)", dueDay: 14, baseline: 210.00, autoPay: true },
-      { id: "exp-electric", category: "Utilities", name: "Duke Energy Electric", dueDay: 15, baseline: 175.00, autoPay: true },
-      { id: "exp-fuel", category: "Auto & Fuel", name: "Gas & Fuel Budget", dueDay: 15, baseline: 260.00, autoPay: false },
-      { id: "exp-groceries-2", category: "Food & Household", name: "Groceries & Household (Weeks 3-4)", dueDay: 18, baseline: 425.00, autoPay: false },
-      { id: "exp-phone", category: "Utilities", name: "Cell Phone Family Plan", dueDay: 20, baseline: 145.00, autoPay: true },
-      { id: "exp-auto-2", category: "Auto & Fuel", name: "Terrilyn Vehicle Note", dueDay: 22, baseline: 415.00, autoPay: true },
-      { id: "exp-cc-1", category: "Credit Cards", name: "Chase Sapphire Payment", dueDay: 24, baseline: 300.00, autoPay: false },
-      { id: "exp-cc-2", category: "Credit Cards", name: "Capital One / Store Card", dueDay: 25, baseline: 150.00, autoPay: false },
-      { id: "exp-subs", category: "Subscriptions", name: "Streaming, iCloud & Home Apps", dueDay: 26, baseline: 68.00, autoPay: true },
-      { id: "exp-dining", category: "Food & Household", name: "Dining Out & Date Nights", dueDay: 27, baseline: 240.00, autoPay: false },
-      { id: "exp-savings", category: "Savings & Buffer", name: "Joint Emergency & Vacation Transfer", dueDay: 28, baseline: 500.00, autoPay: true }
+      { id: "exp-mortgage", category: "Housing", name: "Mortgage / Home Loan", dueDay: 1, baseline: 2185.00, autoPay: true, comment: "" },
+      { id: "exp-hoa", category: "Housing", name: "HOA Dues", dueDay: 1, baseline: 65.00, autoPay: true, comment: "" },
+      { id: "exp-groceries-1", category: "Groceries", name: "Groceries (Weeks 1-2)", dueDay: 5, baseline: 325.00, autoPay: false, comment: "" },
+      { id: "exp-household-1", category: "Household", name: "Household Supplies & Toiletries (Weeks 1-2)", dueDay: 5, baseline: 100.00, autoPay: false, comment: "" },
+      { id: "exp-auto-1", category: "Auto & Fuel", name: "Brandoe Vehicle Note", dueDay: 8, baseline: 465.00, autoPay: true, comment: "" },
+      { id: "exp-water", category: "Utilities", name: "Town of Clayton Water & Sewer", dueDay: 10, baseline: 95.00, autoPay: true, comment: "" },
+      { id: "exp-internet", category: "Utilities", name: "Spectrum Fiber Internet", dueDay: 12, baseline: 84.99, autoPay: true, comment: "" },
+      { id: "exp-auto-ins", category: "Auto & Fuel", name: "Auto Insurance (2 Vehicles)", dueDay: 14, baseline: 210.00, autoPay: true, comment: "" },
+      { id: "exp-electric", category: "Utilities", name: "Duke Energy Electric", dueDay: 15, baseline: 175.00, autoPay: true, comment: "" },
+      { id: "exp-fuel", category: "Auto & Fuel", name: "Gas & Fuel Budget", dueDay: 15, baseline: 260.00, autoPay: false, comment: "" },
+      { id: "exp-groceries-2", category: "Groceries", name: "Groceries (Weeks 3-4)", dueDay: 18, baseline: 325.00, autoPay: false, comment: "" },
+      { id: "exp-household-2", category: "Household", name: "Household Supplies & Cleaning (Weeks 3-4)", dueDay: 18, baseline: 100.00, autoPay: false, comment: "" },
+      { id: "exp-phone", category: "Utilities", name: "Cell Phone Family Plan", dueDay: 20, baseline: 145.00, autoPay: true, comment: "" },
+      { id: "exp-auto-2", category: "Auto & Fuel", name: "Terrilyn Vehicle Note", dueDay: 22, baseline: 415.00, autoPay: true, comment: "" },
+      { id: "exp-cc-1", category: "Credit Cards", name: "Chase Sapphire Payment", dueDay: 24, baseline: 300.00, autoPay: false, comment: "" },
+      { id: "exp-cc-2", category: "Credit Cards", name: "Capital One / Store Card", dueDay: 25, baseline: 150.00, autoPay: false, comment: "" },
+      { id: "exp-subs", category: "Subscriptions", name: "Streaming, iCloud & Home Apps", dueDay: 26, baseline: 68.00, autoPay: true, comment: "" },
+      { id: "exp-dining", category: "Dining & Date Nights", name: "Dining Out & Date Nights", dueDay: 27, baseline: 240.00, autoPay: false, comment: "" },
+      { id: "exp-savings", category: "Savings & Buffer", name: "Joint Emergency & Vacation Transfer", dueDay: 28, baseline: 500.00, autoPay: true, comment: "" }
     ];
 
-    // Seasonal tweaks for realistic 2026 monthly figures
     const MONTHLY_ACTUAL_OVERRIDES = {
-      "2026-01": { "exp-electric": 212.40, "exp-groceries-1": 448.10, "exp-dining": 195.00 },
+      "2026-01": { "exp-electric": 212.40, "exp-groceries-1": 348.10, "exp-dining": 195.00 },
       "2026-02": { "exp-electric": 198.20, "exp-dining": 275.00 },
       "2026-03": { "exp-electric": 154.80, "exp-fuel": 245.00 },
       "2026-04": { "exp-electric": 142.15, "exp-water": 102.50 },
       "2026-05": { "exp-electric": 168.90, "exp-fuel": 280.00 },
       "2026-06": { "exp-electric": 205.40, "exp-water": 115.00 },
       "2026-07": { "exp-electric": 234.60, "exp-dining": 290.00 },
-      "2026-08": { "exp-electric": 228.10, "exp-groceries-1": 460.00 },
+      "2026-08": { "exp-electric": 228.10, "exp-groceries-1": 360.00 },
       "2026-09": { "exp-electric": 182.30, "exp-fuel": 250.00 },
       "2026-10": { "exp-electric": 149.75, "exp-dining": 230.00 },
-      "2026-11": { "exp-electric": 165.40, "exp-groceries-2": 510.00 },
+      "2026-11": { "exp-electric": 165.40, "exp-groceries-2": 410.00 },
       "2026-12": { "exp-electric": 192.00, "exp-cc-1": 350.00 }
     };
 
     function createDefault2026Dataset() {
       const months = {};
-      MONTHS_2026.forEach((m, idx) => {
-        // Months Jan-Nov default to cleared/deposited; Dec defaults to first paycheck + early bills cleared
-        const isPastMonth = idx < 11;
-        const overrides = MONTHLY_ACTUAL_OVERRIDES[m.key] || {};
-
+      MONTHS_2026.forEach((m) => {
         months[m.key] = {
           monthKey: m.key,
           label: m.label,
-          paychecks: BASELINE_PAYCHECKS.map((p, pIdx) => ({
+          paychecks: BASELINE_PAYCHECKS.map((p) => ({
             ...p,
-            actual: p.baseline,
-            received: isPastMonth ? p.baseline > 0 : pIdx < 2
+            actual: 0.00,
+            received: false
           })),
-          expenses: BASELINE_EXPENSES.map((e) => {
-            const actualVal = overrides[e.id] !== undefined ? overrides[e.id] : e.baseline;
-            return {
-              ...e,
-              actual: actualVal,
-              paid: isPastMonth ? true : e.dueDay <= 8,
-              pending: false
-            };
-          })
+          expenses: BASELINE_EXPENSES.map((e) => ({
+            ...e,
+            actual: 0.00,
+            paid: false,
+            pending: false
+          }))
         };
       });
 
       return {
         year: 2026,
-        startingBankBalance2026: 4250.00,
+        startingBankBalance2026: 0.00,
         months
       };
     }
@@ -559,6 +604,20 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months && parsed.months["2026-01"]) {
+            // Ensure Beginning Balance row exists at top of paychecks for every month
+            Object.values(parsed.months).forEach((m) => {
+              if (Array.isArray(m.paychecks) && !m.paychecks.some((p) => p.id === "beginning-balance")) {
+                m.paychecks.unshift({
+                  id: "beginning-balance",
+                  label: "Beginning Balance",
+                  owner: "Joint",
+                  payDay: "1st of Mo",
+                  baseline: 0.00,
+                  actual: 0.00,
+                  received: true
+                });
+              }
+            });
             return parsed;
           }
         }
@@ -578,7 +637,8 @@
       isCloudConnected: false,
       cloudErrorMessage: "",
       editingItemId: null,
-      quickEditTarget: null // { type: 'paycheck' | 'expense' | 'startBalance', id: string }
+      payAgainItemId: null,
+      quickEditTarget: null
     };
 
     let db = null;
@@ -633,7 +693,6 @@
     function parseFirebaseConfig(raw) {
       if (!raw || !raw.trim()) return null;
       try {
-        // Extract key-value pairs directly so pasted JS snippets, comments, or trailing lines never fail
         const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "measurementId"];
         const extracted = {};
         keys.forEach((k) => {
@@ -647,7 +706,6 @@
           return extracted;
         }
 
-        // Fallback JSON parsing
         let cleaned = raw.trim();
         const braceStart = cleaned.indexOf("{");
         const braceEnd = cleaned.lastIndexOf("}");
@@ -663,8 +721,6 @@
       }
     }
 
-    // Connect to Firebase Firestore using HomeStock's shared household code pattern:
-    // Collection path: budgets/{householdCode}/months/{monthKey}
     async function initFirestoreSync() {
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
@@ -730,9 +786,21 @@
           if (snapshot.exists()) {
             const remoteData = snapshot.data();
             if (remoteData && Array.isArray(remoteData.paychecks) && Array.isArray(remoteData.expenses)) {
+              const paychecksList = [...remoteData.paychecks];
+              if (!paychecksList.some((p) => p.id === "beginning-balance")) {
+                paychecksList.unshift({
+                  id: "beginning-balance",
+                  label: "Beginning Balance",
+                  owner: "Joint",
+                  payDay: "1st of Mo",
+                  baseline: 0.00,
+                  actual: 0.00,
+                  received: true
+                });
+              }
               appState.budgetData.months[monthKey] = {
                 ...appState.budgetData.months[monthKey],
-                paychecks: remoteData.paychecks,
+                paychecks: paychecksList,
                 expenses: remoteData.expenses
               };
               if (typeof remoteData.startingBankBalance2026 === "number") {
@@ -742,7 +810,6 @@
               renderAll();
             }
           } else {
-            // Seed Firestore with local baseline on first connection
             pushMonthToFirestore(monthKey);
           }
         },
@@ -818,23 +885,21 @@
       }
     }
 
-    // Calculate monthly metrics and cumulative rolling bank balance from Jan 2026 through selected month
     function computeMonthMetrics(monthKey) {
       const month = appState.budgetData.months[monthKey];
       const budgetIncome = month.paychecks.reduce((sum, p) => sum + (Number(p.baseline) || 0), 0);
       const actualIncome = month.paychecks.reduce((sum, p) => sum + (Number(p.actual) || 0), 0);
       const receivedIncome = month.paychecks.reduce((sum, p) => sum + (p.received ? (Number(p.actual) || 0) : 0), 0);
-      const receivedCount = month.paychecks.filter((p) => p.received && (Number(p.actual) > 0 || Number(p.baseline) > 0)).length;
+      const receivedCount = month.paychecks.filter((p) => p.received && Number(p.actual) > 0).length;
       const activeIncomeCount = month.paychecks.filter((p) => Number(p.actual) > 0 || Number(p.baseline) > 0).length;
 
       const budgetExpenses = month.expenses.reduce((sum, e) => sum + (Number(e.baseline) || 0), 0);
       const actualExpenses = month.expenses.reduce((sum, e) => sum + (Number(e.actual) || 0), 0);
       const paidExpenses = month.expenses.reduce((sum, e) => sum + ((e.paid || e.pending) ? (Number(e.actual) || 0) : 0), 0);
-      const unpaidExpenses = month.expenses.reduce((sum, e) => sum + ((!e.paid && !e.pending) ? (Number(e.actual) || 0) : 0), 0);
+      const unpaidExpenses = month.expenses.reduce((sum, e) => sum + ((!e.paid && !e.pending) ? (Number(e.actual) || Number(e.baseline) || 0) : 0), 0);
       const paidCount = month.expenses.filter((e) => e.paid || e.pending).length;
       const totalBillsCount = month.expenses.length;
 
-      // Monthly Net Income = Total Actual Income - Total Actual Bills & Spend
       const monthlyNet = actualIncome - actualExpenses;
 
       return {
@@ -854,16 +919,16 @@
     }
 
     function computeRollingBalances() {
-      let runningBalance = Number(appState.budgetData.startingBankBalance2026) || 0;
       const rollingMap = {};
 
       MONTHS_2026.forEach((m) => {
-        const priorRollover = runningBalance;
+        const month = appState.budgetData.months[m.key];
+        const begItem = month.paychecks.find((p) => p.id === "beginning-balance");
+        const beginningBalance = begItem ? (Number(begItem.actual) || 0) : 0;
         const metrics = computeMonthMetrics(m.key);
-        runningBalance = priorRollover + metrics.monthlyNet;
         rollingMap[m.key] = {
-          priorRollover,
-          endingBankTotal: runningBalance,
+          priorRollover: beginningBalance,
+          endingBankTotal: metrics.monthlyNet,
           ...metrics
         };
       });
@@ -922,20 +987,18 @@
       }
 
       document.getElementById("summaryRemainingUnpaid").textContent = formatCurrency(current.unpaidExpenses);
-      document.getElementById("janStartBalanceLabel").textContent = formatCurrency(appState.budgetData.startingBankBalance2026);
+      document.getElementById("janStartBalanceLabel").textContent = formatCurrency(current.priorRollover);
       document.getElementById("summaryRollingBank").textContent = formatCurrency(current.endingBankTotal);
       document.getElementById("summaryPriorRollover").textContent = formatCurrency(current.priorRollover);
 
-      // Sticky bottom bar
+      document.getElementById("stickyTotalIncome").textContent = formatCurrency(current.actualIncome);
       document.getElementById("stickyUnpaidLeft").textContent = formatCurrency(current.unpaidExpenses);
       const stickyNetEl = document.getElementById("stickyMonthNet");
       stickyNetEl.textContent = formatSignedCurrency(current.monthlyNet);
       stickyNetEl.className = current.monthlyNet >= 0
         ? "font-extrabold text-emerald-600 text-sm tabular-nums"
         : "font-extrabold text-rose-600 text-sm tabular-nums";
-      document.getElementById("stickyRollingBank").textContent = formatCurrency(current.endingBankTotal);
 
-      // Progress section
       document.getElementById("progressSectionTitle").textContent = `${monthMeta ? monthMeta.label : "2026"} Cashflow & Bill Progress`;
       document.getElementById("progressPaidAmount").textContent = formatCurrency(current.paidExpenses);
       document.getElementById("progressUnpaidAmount").textContent = formatCurrency(current.unpaidExpenses);
@@ -947,7 +1010,6 @@
       document.getElementById("barPaidSegment").style.width = `${paidPct}%`;
       document.getElementById("barUnpaidSegment").style.width = `${unpaidPct}%`;
 
-      // Category breakdown mini bars
       const monthObj = appState.budgetData.months[appState.selectedMonth];
       const catTotals = {};
       monthObj.expenses.forEach((exp) => {
@@ -963,13 +1025,13 @@
       Object.entries(catTotals)
         .sort((a, b) => b[1].actual - a[1].actual)
         .forEach(([catName, vals]) => {
-          const isOver = vals.actual > vals.baseline + 0.01;
+          const isOver = vals.baseline > 0 && vals.actual > vals.baseline + 0.01;
           const row = document.createElement("div");
           row.className = "flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/60";
           row.innerHTML = `
             <span class="font-medium text-slate-700 truncate pr-2">${catName}</span>
             <span class="tabular-nums font-bold ${isOver ? "text-rose-600" : "text-slate-800"}">
-              ${formatCurrency(vals.actual)} <span class="text-[10px] font-normal text-slate-400">/ ${formatCurrency(vals.baseline)}</span>
+              ${formatCurrency(vals.actual)}${vals.baseline > 0 ? ` <span class="text-[10px] font-normal text-slate-400">/ ${formatCurrency(vals.baseline)}</span>` : ""}
             </span>
           `;
           breakdownContainer.appendChild(row);
@@ -1037,13 +1099,17 @@
       document.getElementById("paycheckSubtotalActual").textContent = formatCurrency(subActual);
       document.getElementById("paycheckSubtotalBudget").textContent = `Est: ${formatCurrency(subBudget)}`;
 
-      // Attach listeners
       list.querySelectorAll("[data-toggle-paycheck]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-toggle-paycheck");
           const target = monthObj.paychecks.find((p) => p.id === id);
           if (target) {
             target.received = !target.received;
+            if (target.received && (Number(target.actual) || 0) === 0 && Number(target.baseline) > 0) {
+              target.actual = Number(target.baseline);
+            } else if (!target.received && Number(target.actual) === Number(target.baseline)) {
+              target.actual = 0;
+            }
             pushMonthToFirestore(appState.selectedMonth);
             renderAll();
             showToast(target.received ? `${target.label} marked Deposited` : `${target.label} unmarked`);
@@ -1087,7 +1153,8 @@
           const q = appState.searchQuery.toLowerCase();
           const matchName = item.name.toLowerCase().includes(q);
           const matchCat = item.category.toLowerCase().includes(q);
-          if (!matchName && !matchCat) return false;
+          const matchComment = (item.comment || "").toLowerCase().includes(q);
+          if (!matchName && !matchCat && !matchComment) return false;
         }
         return true;
       });
@@ -1111,9 +1178,11 @@
       }
 
       filtered.forEach((item) => {
-        const variance = (Number(item.actual) || 0) - (Number(item.baseline) || 0);
+        const baselineNum = Number(item.baseline) || 0;
+        const actualNum = Number(item.actual) || 0;
+        const variance = actualNum - baselineNum;
         let varianceBadge = "";
-        if (Math.abs(variance) >= 0.01) {
+        if (baselineNum > 0 && Math.abs(variance) >= 0.01) {
           varianceBadge = variance > 0
             ? `<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">+${formatCurrency(variance)}</span>`
             : `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">${formatCurrency(variance)}</span>`;
@@ -1121,6 +1190,7 @@
 
         const isPending = Boolean(item.pending);
         const isCleared = Boolean(item.paid) && !isPending;
+        const commentText = (item.comment || "").trim();
 
         const row = document.createElement("div");
         row.className = `px-4 py-3 flex items-center justify-between gap-2.5 transition ${
@@ -1156,8 +1226,9 @@
               <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span>${item.category}</span>
                 ${item.autoPay ? '<span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 rounded">Auto-Pay</span>' : ""}
-                <span>• Base: ${formatCurrency(item.baseline)}</span>
+                ${baselineNum > 0 ? `<span>• Base: ${formatCurrency(baselineNum)}</span>` : ""}
               </div>
+              ${commentText ? `<div class="text-[11px] text-slate-600 italic mt-1 bg-slate-100/80 px-2 py-0.5 rounded-lg inline-block max-w-full truncate">💬 ${commentText}</div>` : ""}
             </div>
           </div>
 
@@ -1187,51 +1258,56 @@
         list.appendChild(row);
       });
 
-      // Checkbox cycles: Unpaid -> Paid/Pending (Yellow) -> Cleared (Green) -> Unpaid
       list.querySelectorAll("[data-toggle-paid]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-toggle-paid");
           const item = monthObj.expenses.find((e) => e.id === id);
           if (item) {
             if (!item.paid && !item.pending) {
-              // Step 1: Unpaid -> Paid (Yellow / Pending)
               item.paid = true;
               item.pending = true;
+              if ((Number(item.actual) || 0) === 0 && Number(item.baseline) > 0) {
+                item.actual = Number(item.baseline);
+              }
+              pushMonthToFirestore(appState.selectedMonth);
+              renderAll();
               showToast(`Paid (Pending Clear): ${item.name}`);
             } else if (item.pending) {
-              // Step 2: Paid/Pending (Yellow) -> Cleared (Green)
               item.paid = true;
               item.pending = false;
+              pushMonthToFirestore(appState.selectedMonth);
+              renderAll();
               showToast(`Cleared Bank: ${item.name}`);
             } else {
-              // Step 3: Cleared (Green) -> Unpaid
-              item.paid = false;
-              item.pending = false;
-              showToast(`Marked Unpaid: ${item.name}`);
+              openPayAgainModal(item);
             }
-            pushMonthToFirestore(appState.selectedMonth);
-            renderAll();
           }
         });
       });
 
-      // Status pill toggles directly between Paid/Pending (Yellow) and Cleared (Green)
       list.querySelectorAll("[data-toggle-pending]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-toggle-pending");
           const item = monthObj.expenses.find((e) => e.id === id);
           if (item) {
-            if (!item.pending) {
+            if (!item.paid && !item.pending) {
               item.pending = true;
               item.paid = true;
+              if ((Number(item.actual) || 0) === 0 && Number(item.baseline) > 0) {
+                item.actual = Number(item.baseline);
+              }
+              pushMonthToFirestore(appState.selectedMonth);
+              renderAll();
               showToast(`Paid (Pending Clear): ${item.name}`);
-            } else {
+            } else if (item.pending) {
               item.pending = false;
               item.paid = true;
+              pushMonthToFirestore(appState.selectedMonth);
+              renderAll();
               showToast(`Cleared Bank: ${item.name}`);
+            } else {
+              openPayAgainModal(item);
             }
-            pushMonthToFirestore(appState.selectedMonth);
-            renderAll();
           }
         });
       });
@@ -1266,11 +1342,20 @@
       updateSyncIndicatorUI();
     }
 
-    // Modal Helpers
     function closeAllModals() {
       document.getElementById("itemModal").classList.add("hidden");
       document.getElementById("amountModal").classList.add("hidden");
+      document.getElementById("payAgainModal").classList.add("hidden");
       document.getElementById("syncModal").classList.add("hidden");
+    }
+
+    function openPayAgainModal(item) {
+      appState.payAgainItemId = item.id;
+      const monthMeta = MONTHS_2026.find((m) => m.key === appState.selectedMonth);
+      const monthLabel = monthMeta ? monthMeta.label : "this month";
+      document.getElementById("payAgainMessage").textContent =
+        `"${item.name}" (${formatCurrency(item.actual)}) is already marked Cleared for ${monthLabel}. Do you want to pay this bill again or reset it?`;
+      document.getElementById("payAgainModal").classList.remove("hidden");
     }
 
     function openItemModal(existingItem = null) {
@@ -1285,8 +1370,9 @@
         document.getElementById("itemCategory").value = existingItem.category;
         document.getElementById("itemDueDay").value = existingItem.dueDay;
         document.getElementById("itemName").value = existingItem.name;
-        document.getElementById("itemBaseline").value = existingItem.baseline;
+        document.getElementById("itemBaseline").value = existingItem.baseline || "";
         document.getElementById("itemActual").value = existingItem.actual;
+        document.getElementById("itemComment").value = existingItem.comment || "";
         document.getElementById("itemAutoPay").checked = Boolean(existingItem.autoPay);
         document.getElementById("itemPending").checked = Boolean(existingItem.pending);
         document.getElementById("itemPaid").checked = Boolean(existingItem.paid) && !Boolean(existingItem.pending);
@@ -1300,6 +1386,7 @@
         document.getElementById("itemName").value = "";
         document.getElementById("itemBaseline").value = "";
         document.getElementById("itemActual").value = "";
+        document.getElementById("itemComment").value = "";
         document.getElementById("itemAutoPay").checked = false;
         document.getElementById("itemPending").checked = false;
         document.getElementById("itemPaid").checked = false;
@@ -1325,13 +1412,11 @@
       }, 40);
     }
 
-    // Wire Global UI Event Listeners
     function setupEventListeners() {
       document.querySelectorAll(".close-modal-btn").forEach((btn) => {
         btn.addEventListener("click", closeAllModals);
       });
 
-      // Filter tabs
       document.querySelectorAll(".filter-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           appState.filterStatus = btn.getAttribute("data-filter");
@@ -1343,24 +1428,24 @@
         });
       });
 
-      // Search input
       document.getElementById("searchBillsInput").addEventListener("input", (e) => {
         appState.searchQuery = e.target.value;
         renderExpenses();
       });
 
-      // Edit Jan 1 Starting Bank Balance
       document.getElementById("editStartBalanceBtn").addEventListener("click", () => {
+        const monthObj = appState.budgetData.months[appState.selectedMonth];
+        const begItem = monthObj.paychecks.find((p) => p.id === "beginning-balance");
+        const currentVal = begItem ? begItem.actual : 0;
         openQuickAmountModal(
-          "startBalance",
-          "jan-start",
-          "Jan 1, 2026 Starting Balance",
-          appState.budgetData.startingBankBalance2026,
-          appState.budgetData.startingBankBalance2026
+          "paycheck",
+          "beginning-balance",
+          "Beginning Balance",
+          0,
+          currentVal
         );
       });
 
-      // Quick Amount Form Submit
       document.getElementById("amountForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const val = parseFloat(document.getElementById("quickAmountInput").value);
@@ -1383,12 +1468,10 @@
         showToast("Updated amount");
       });
 
-      // Add New Bill Modal Button
       document.getElementById("openAddExpenseBtn").addEventListener("click", () => {
         openItemModal(null);
       });
 
-      // Keep Paid (Yellow/Pending) and Cleared (Green) checkboxes mutually exclusive in modal
       const pendingCheckbox = document.getElementById("itemPending");
       const clearedCheckbox = document.getElementById("itemPaid");
       pendingCheckbox.addEventListener("change", () => {
@@ -1398,15 +1481,16 @@
         if (clearedCheckbox.checked) pendingCheckbox.checked = false;
       });
 
-      // Save Add/Edit Bill Form
       document.getElementById("itemForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const monthObj = appState.budgetData.months[appState.selectedMonth];
         const category = document.getElementById("itemCategory").value;
         const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById("itemDueDay").value, 10) || 1));
         const name = document.getElementById("itemName").value.trim();
-        const baseline = parseFloat(document.getElementById("itemBaseline").value) || 0;
+        const baselineRaw = document.getElementById("itemBaseline").value.trim();
+        const baseline = baselineRaw === "" ? 0 : (parseFloat(baselineRaw) || 0);
         const actual = parseFloat(document.getElementById("itemActual").value) || 0;
+        const comment = document.getElementById("itemComment").value.trim();
         const autoPay = document.getElementById("itemAutoPay").checked;
         const pending = document.getElementById("itemPending").checked;
         const cleared = document.getElementById("itemPaid").checked;
@@ -1422,6 +1506,7 @@
             existing.name = name;
             existing.baseline = baseline;
             existing.actual = actual;
+            existing.comment = comment;
             existing.autoPay = autoPay;
             existing.pending = pending;
             existing.paid = paid;
@@ -1435,6 +1520,7 @@
             dueDay,
             baseline,
             actual,
+            comment,
             autoPay,
             pending,
             paid
@@ -1447,7 +1533,37 @@
         renderAll();
       });
 
-      // Delete Item Button
+      document.getElementById("confirmPayAgainBtn").addEventListener("click", () => {
+        if (!appState.payAgainItemId) return;
+        const monthObj = appState.budgetData.months[appState.selectedMonth];
+        const item = monthObj.expenses.find((e) => e.id === appState.payAgainItemId);
+        if (item) {
+          item.paid = true;
+          item.pending = true;
+          pushMonthToFirestore(appState.selectedMonth);
+          renderAll();
+          showToast(`Paying Again (Pending Yellow): ${item.name}`);
+        }
+        closeAllModals();
+      });
+
+      document.getElementById("confirmUnpayBtn").addEventListener("click", () => {
+        if (!appState.payAgainItemId) return;
+        const monthObj = appState.budgetData.months[appState.selectedMonth];
+        const item = monthObj.expenses.find((e) => e.id === appState.payAgainItemId);
+        if (item) {
+          item.paid = false;
+          item.pending = false;
+          if (Number(item.actual) === Number(item.baseline)) {
+            item.actual = 0;
+          }
+          pushMonthToFirestore(appState.selectedMonth);
+          renderAll();
+          showToast(`Reset to Unpaid: ${item.name}`);
+        }
+        closeAllModals();
+      });
+
       document.getElementById("deleteItemBtn").addEventListener("click", () => {
         if (!appState.editingItemId) return;
         const monthObj = appState.budgetData.months[appState.selectedMonth];
@@ -1458,7 +1574,6 @@
         showToast("Deleted budget item");
       });
 
-      // Copy Current Month Baseline to Next Month
       document.getElementById("copyToNextMonthBtn").addEventListener("click", () => {
         const idx = MONTHS_2026.findIndex((m) => m.key === appState.selectedMonth);
         if (idx === -1 || idx >= MONTHS_2026.length - 1) {
@@ -1467,22 +1582,14 @@
         }
         const nextMonthMeta = MONTHS_2026[idx + 1];
         const currentMonth = appState.budgetData.months[appState.selectedMonth];
+        const targetNextMonth = appState.budgetData.months[nextMonthMeta.key];
 
-        appState.budgetData.months[nextMonthMeta.key] = {
-          monthKey: nextMonthMeta.key,
-          label: nextMonthMeta.label,
-          paychecks: currentMonth.paychecks.map((p) => ({
-            ...p,
-            actual: p.baseline,
-            received: false
-          })),
-          expenses: currentMonth.expenses.map((e) => ({
-            ...e,
-            actual: e.baseline,
-            pending: false,
-            paid: false
-          }))
-        };
+        // Copy paycheck structure starting at $0.00 actuals with no balance carried over
+        targetNextMonth.paychecks = currentMonth.paychecks.map((p) => ({
+          ...p,
+          actual: 0,
+          received: false
+        }));
 
         appState.selectedMonth = nextMonthMeta.key;
         pushMonthToFirestore(nextMonthMeta.key);
@@ -1490,10 +1597,67 @@
           subscribeToMonthDocument(nextMonthMeta.key);
         }
         renderAll();
-        showToast(`Copied baseline to ${nextMonthMeta.label}`);
+        showToast(`Switched to ${nextMonthMeta.label} ($0.00 start)`);
       });
 
-      // Sync Modal Triggers
+      document.getElementById("exportDataBtn").addEventListener("click", () => {
+        try {
+          const payload = {
+            app: "B&T Budget",
+            exportedAt: new Date().toISOString(),
+            householdCode: appState.householdCode,
+            budgetData: appState.budgetData
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `BT-Budget-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Exported B&T Budget JSON backup");
+        } catch (err) {
+          showToast("Export failed");
+        }
+      });
+
+      document.getElementById("importDataBtn").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            const importedBudget = parsed.budgetData || parsed;
+            if (!importedBudget || !importedBudget.months || !importedBudget.months["2026-01"]) {
+              showToast("Invalid B&T Budget backup file");
+              return;
+            }
+            appState.budgetData = importedBudget;
+            if (parsed.householdCode) {
+              appState.householdCode = parsed.householdCode;
+              document.getElementById("householdCodeInput").value = parsed.householdCode;
+            }
+            persistLocal();
+            pushMonthToFirestore(appState.selectedMonth);
+            renderAll();
+            closeAllModals();
+            showToast("Imported budget data successfully");
+          } catch (err) {
+            showToast("Could not read JSON file");
+          } finally {
+            e.target.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
       document.getElementById("openSyncModalBtn").addEventListener("click", () => {
         document.getElementById("householdCodeInput").value = appState.householdCode;
         document.getElementById("firebaseConfigInput").value = appState.firebaseConfigRaw;
@@ -1530,7 +1694,6 @@
       });
     }
 
-    // Boot App
     setupEventListeners();
     renderAll();
     initFirestoreSync();
