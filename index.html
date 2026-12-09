@@ -142,6 +142,22 @@
         </div>
       </div>
 
+      <!-- Visual Stacked Progress Bar -->
+      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+        <div id="barPaidSegment" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+        <div id="barUnpaidSegment" class="bg-amber-400 h-full transition-all duration-300" style="width: 100%"></div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-500">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+          Paid: <strong id="progressPaidAmount" class="text-slate-700 tabular-nums">$0.00</strong>
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+          Remaining: <strong id="progressUnpaidAmount" class="text-slate-700 tabular-nums">$0.00</strong>
+        </span>
+      </div>
+
       <!-- Top Category Mini Bars -->
       <div id="categoryBreakdownBars" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100 text-xs">
         <!-- Populated dynamically -->
@@ -1020,15 +1036,19 @@
         : "font-extrabold text-rose-600 text-sm tabular-nums";
 
       document.getElementById("progressSectionTitle").textContent = `${monthMeta ? monthMeta.label : "2026"} Cashflow & Bill Progress`;
-      document.getElementById("progressPaidAmount").textContent = formatCurrency(current.paidExpenses);
-      document.getElementById("progressUnpaidAmount").textContent = formatCurrency(current.unpaidExpenses);
+      const paidAmtEl = document.getElementById("progressPaidAmount");
+      const unpaidAmtEl = document.getElementById("progressUnpaidAmount");
+      const barPaidEl = document.getElementById("barPaidSegment");
+      const barUnpaidEl = document.getElementById("barUnpaidSegment");
+      if (paidAmtEl) paidAmtEl.textContent = formatCurrency(current.paidExpenses);
+      if (unpaidAmtEl) unpaidAmtEl.textContent = formatCurrency(current.unpaidExpenses);
 
       const totalPlanned = Math.max(current.actualExpenses, 1);
       const paidPct = Math.min(100, Math.round((current.paidExpenses / totalPlanned) * 100));
       const unpaidPct = Math.max(0, 100 - paidPct);
       document.getElementById("budgetUtilizationPct").textContent = `${paidPct}% Paid`;
-      document.getElementById("barPaidSegment").style.width = `${paidPct}%`;
-      document.getElementById("barUnpaidSegment").style.width = `${unpaidPct}%`;
+      if (barPaidEl) barPaidEl.style.width = `${paidPct}%`;
+      if (barUnpaidEl) barUnpaidEl.style.width = `${unpaidPct}%`;
 
       const monthObj = appState.budgetData.months[appState.selectedMonth];
       const catTotals = {};
