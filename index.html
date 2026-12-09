@@ -729,9 +729,22 @@
           if (snapshot.exists()) {
             const remoteData = snapshot.data();
             if (remoteData && remoteData.paychecks && remoteData.expenses) {
+              const mergedPaychecks = [...remoteData.paychecks];
+              if (!mergedPaychecks.some((p) => p.id === "beginning-balance")) {
+                mergedPaychecks.unshift({
+                  id: "beginning-balance",
+                  label: "Beginning Balance",
+                  owner: "Joint",
+                  payDay: "1st of Mo",
+                  baseline: 0.00,
+                  actual: 0.00,
+                  received: false
+                });
+              }
               appState.budgetData.months[monthKey] = {
                 ...appState.budgetData.months[monthKey],
-                ...remoteData
+                ...remoteData,
+                paychecks: mergedPaychecks
               };
               if (typeof remoteData.startingBankBalance2026 === "number") {
                 appState.budgetData.startingBankBalance2026 = remoteData.startingBankBalance2026;
@@ -1052,6 +1065,17 @@
 
     function renderPaychecks() {
       const monthObj = appState.budgetData.months[appState.selectedMonth];
+      if (!monthObj.paychecks.some((p) => p.id === "beginning-balance")) {
+        monthObj.paychecks.unshift({
+          id: "beginning-balance",
+          label: "Beginning Balance",
+          owner: "Joint",
+          payDay: "1st of Mo",
+          baseline: 0.00,
+          actual: 0.00,
+          received: false
+        });
+      }
       const list = document.getElementById("paychecksList");
       list.innerHTML = "";
 
@@ -1522,7 +1546,19 @@
 
       document.getElementById("editStartBalanceBtn").addEventListener("click", () => {
         const monthObj = appState.budgetData.months[appState.selectedMonth];
-        const begItem = monthObj.paychecks.find((p) => p.id === "beginning-balance");
+        let begItem = monthObj.paychecks.find((p) => p.id === "beginning-balance");
+        if (!begItem) {
+          begItem = {
+            id: "beginning-balance",
+            label: "Beginning Balance",
+            owner: "Joint",
+            payDay: "1st of Mo",
+            baseline: 0.00,
+            actual: 0.00,
+            received: false
+          };
+          monthObj.paychecks.unshift(begItem);
+        }
         const currentVal = begItem ? begItem.actual : 0;
         openQuickAmountModal(
           "paycheck",
