@@ -109,17 +109,17 @@
         </div>
       </div>
 
-      <!-- Card 4: Rolling Bank Total -->
+      <!-- Card 4: Month Bank Total -->
       <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 shadow-sm border border-slate-700">
         <div class="flex items-center justify-between mb-1">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Month Bank Total</span>
-          <button id="editStartBalanceBtn" type="button" title="Edit Starting Bank Balance" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-emerald-300 transition">
-            Start: <span id="janStartBalanceLabel">$4,250</span>
+          <button id="editStartBalanceBtn" type="button" title="Edit Beginning Balance" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-emerald-300 transition">
+            Beg: <span id="janStartBalanceLabel">$0.00</span>
           </button>
         </div>
         <div id="summaryRollingBank" class="text-xl sm:text-2xl font-extrabold text-emerald-400 tabular-nums">$0.00</div>
         <div class="text-xs text-slate-400 mt-1 flex items-center justify-between">
-          <span>Carry-Over Income:</span>
+          <span>Beginning Bal:</span>
           <span id="summaryPriorRollover" class="font-semibold text-slate-200 tabular-nums">$0.00</span>
         </div>
       </div>
@@ -134,7 +134,7 @@
           </svg>
           <span id="progressSectionTitle">December 2026 Cashflow &amp; Bill Progress</span>
         </h2>
-        <span id="budgetUtilizationPct" class="text-xs font-bold text-slate-600 tabular-nums">0% Spent</span>
+        <span id="budgetUtilizationPct" class="text-xs font-bold text-slate-600 tabular-nums">0% Paid</span>
       </div>
 
       <!-- Progress Bar: Paid vs Remaining Budget -->
@@ -186,8 +186,8 @@
             <p class="text-[11px] text-slate-500">Yellow = Paid (Pending) • Green = Cleared</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="copyToNextMonthBtn" type="button" title="Carry over Total Income to next month" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 transition">
-              Carry Income &rarr; Next
+            <button id="copyToNextMonthBtn" type="button" title="Switch to next month starting at $0.00" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              Next Month &rarr;
             </button>
             <button id="openAddExpenseBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-sm flex items-center gap-1">
               <span>+ Add Bill</span>
@@ -273,7 +273,12 @@
         <input type="hidden" id="editItemId" />
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Category</label>
+              <button id="toggleRenameCategoryBtn" type="button" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700">
+                Rename / Custom
+              </button>
+            </div>
             <select id="itemCategory" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               <option value="Housing">Housing</option>
               <option value="Utilities">Utilities</option>
@@ -286,6 +291,7 @@
               <option value="Medical & Health">Medical &amp; Health</option>
               <option value="Savings & Buffer">Savings &amp; Buffer</option>
             </select>
+            <input id="itemCustomCategory" type="text" placeholder="Type category name..." class="hidden w-full px-3 py-2 text-sm bg-slate-50 border border-emerald-400 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Due Day (1–31)</label>
@@ -347,7 +353,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: Inline Quick Amount Editor (Paychecks & Expenses)            -->
+  <!-- MODAL 2: Inline Quick Amount & Category Rename Editor                 -->
   <!-- ===================================================================== -->
   <div id="amountModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
@@ -362,8 +368,9 @@
       <form id="amountForm" class="p-4 space-y-3">
         <p id="amountModalSubtitle" class="text-xs text-slate-500">Baseline: $0.00</p>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Actual Amount ($)</label>
+          <label id="quickAmountLabel" class="block text-xs font-semibold text-slate-700 mb-1">Actual Amount ($)</label>
           <input id="quickAmountInput" type="number" step="0.01" required class="w-full px-3 py-2.5 text-lg font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          <input id="quickTextInput" type="text" placeholder="Enter new category name" class="hidden w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" class="close-modal-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancel</button>
@@ -391,19 +398,23 @@
           </svg>
         </button>
       </div>
-      <div class="p-4 space-y-3">
-        <p id="payAgainMessage" class="text-xs text-slate-700 leading-relaxed">
-          You have already marked this bill as paid for this month. Do you want to pay it again or reset its status?
+      <div class="p-4 space-y-3 text-xs">
+        <p id="payAgainModalMessage" class="text-slate-700 leading-relaxed">
+          You have already paid this bill for this month. Would you like to pay it again or reset it to Unpaid?
         </p>
-        <div class="flex flex-col gap-2 pt-1">
-          <button id="confirmPayAgainBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-yellow-400 hover:bg-yellow-500 text-slate-950 transition">
-            Yes — Pay Again (Mark Pending Yellow)
+        <div>
+          <label for="payAgainAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">Additional Payment Amount ($)</label>
+          <input id="payAgainAmountInput" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-base font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+          <button type="button" class="close-modal-btn px-3.5 py-2 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Keep Cleared
           </button>
-          <button id="confirmUnpayBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <button id="confirmUnpayBtn" type="button" class="px-3.5 py-2 rounded-xl font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition">
             Reset to Unpaid
           </button>
-          <button type="button" class="close-modal-btn w-full py-1.5 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800">
-            Keep as Cleared (Cancel)
+          <button id="confirmPayAgainBtn" type="button" class="px-4 py-2 rounded-xl font-bold text-slate-950 bg-amber-400 hover:bg-amber-500 transition shadow-sm">
+            Yes, Pay Again
           </button>
         </div>
       </div>
@@ -556,21 +567,6 @@
       { id: "exp-savings", category: "Savings & Buffer", name: "Joint Emergency & Vacation Transfer", dueDay: 28, baseline: 500.00, autoPay: true, comment: "" }
     ];
 
-    const MONTHLY_ACTUAL_OVERRIDES = {
-      "2026-01": { "exp-electric": 212.40, "exp-groceries-1": 348.10, "exp-dining": 195.00 },
-      "2026-02": { "exp-electric": 198.20, "exp-dining": 275.00 },
-      "2026-03": { "exp-electric": 154.80, "exp-fuel": 245.00 },
-      "2026-04": { "exp-electric": 142.15, "exp-water": 102.50 },
-      "2026-05": { "exp-electric": 168.90, "exp-fuel": 280.00 },
-      "2026-06": { "exp-electric": 205.40, "exp-water": 115.00 },
-      "2026-07": { "exp-electric": 234.60, "exp-dining": 290.00 },
-      "2026-08": { "exp-electric": 228.10, "exp-groceries-1": 360.00 },
-      "2026-09": { "exp-electric": 182.30, "exp-fuel": 250.00 },
-      "2026-10": { "exp-electric": 149.75, "exp-dining": 230.00 },
-      "2026-11": { "exp-electric": 165.40, "exp-groceries-2": 410.00 },
-      "2026-12": { "exp-electric": 192.00, "exp-cc-1": 350.00 }
-    };
-
     function createDefault2026Dataset() {
       const months = {};
       MONTHS_2026.forEach((m) => {
@@ -586,7 +582,8 @@
             ...e,
             actual: 0.00,
             paid: false,
-            pending: false
+            pending: false,
+            payments: []
           }))
         };
       });
@@ -604,7 +601,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months && parsed.months["2026-01"]) {
-            // Ensure Beginning Balance row exists at top of paychecks for every month
             Object.values(parsed.months).forEach((m) => {
               if (Array.isArray(m.paychecks) && !m.paychecks.some((p) => p.id === "beginning-balance")) {
                 m.paychecks.unshift({
@@ -614,7 +610,7 @@
                   payDay: "1st of Mo",
                   baseline: 0.00,
                   actual: 0.00,
-                  received: true
+                  received: false
                 });
               }
             });
@@ -654,6 +650,172 @@
       }
     }
 
+    function parseFirebaseConfig(raw) {
+      if (!raw || !raw.trim()) return null;
+      try {
+        const cleaned = raw.trim();
+        const extracted = {};
+        const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "databaseURL", "measurementId"];
+        keys.forEach((k) => {
+          const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+          const m = cleaned.match(regex);
+          if (m && m[1]) {
+            extracted[k] = m[1].trim();
+          }
+        });
+        if (extracted.apiKey && extracted.projectId) {
+          return extracted;
+        }
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+        const jsonCandidate = match[0]
+          .replace(/\/\/.*$/gm, "")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, "}");
+        const parsed = JSON.parse(jsonCandidate);
+        if (parsed && parsed.apiKey && parsed.projectId) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn("Failed to parse Firebase config:", err);
+      }
+      return null;
+    }
+
+    function updateSyncIndicatorUI() {
+      const dot = document.getElementById("syncStatusDot");
+      const codeHeader = document.getElementById("headerHouseholdCode");
+      const banner = document.getElementById("syncBanner");
+      const bannerTitle = document.getElementById("syncBannerTitle");
+      const bannerDesc = document.getElementById("syncBannerDesc");
+
+      if (codeHeader) {
+        codeHeader.textContent = appState.householdCode || "BT-2026-HOME";
+      }
+
+      if (!dot || !banner || !bannerTitle || !bannerDesc) return;
+
+      if (appState.isCloudConnected) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        banner.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2.5";
+        bannerTitle.textContent = "Live Two-Phone Sync Connected";
+        bannerDesc.textContent = `Synced in real time to Firestore under household code "${appState.householdCode}".`;
+      } else if (appState.cloudErrorMessage) {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        banner.className = "p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-2.5";
+        bannerTitle.textContent = "Cloud Sync Warning (Using Local Backup)";
+        bannerDesc.textContent = appState.cloudErrorMessage;
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5";
+        bannerTitle.textContent = "Local Offline Mode Active";
+        bannerDesc.textContent = "Changes save locally on this device. Paste your Firebase config below so both phones sync live.";
+      }
+    }
+
+    function subscribeToMonthDocument(monthKey) {
+      if (!db || !appState.householdCode) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      const monthDocRef = doc(db, "budgets", appState.householdCode, "months", monthKey);
+      unsubscribeSnapshot = onSnapshot(
+        monthDocRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const remoteData = snapshot.data();
+            if (remoteData && remoteData.paychecks && remoteData.expenses) {
+              appState.budgetData.months[monthKey] = {
+                ...appState.budgetData.months[monthKey],
+                ...remoteData
+              };
+              if (typeof remoteData.startingBankBalance2026 === "number") {
+                appState.budgetData.startingBankBalance2026 = remoteData.startingBankBalance2026;
+              }
+              persistLocal();
+              renderAll();
+            }
+          } else {
+            pushMonthToFirestore(monthKey);
+          }
+        },
+        (error) => {
+          console.error("Firestore onSnapshot error:", error);
+          appState.isCloudConnected = false;
+          appState.cloudErrorMessage = `Firestore listener error: ${error.message}`;
+          updateSyncIndicatorUI();
+        }
+      );
+    }
+
+    async function pushMonthToFirestore(monthKey) {
+      persistLocal();
+      if (!db || !appState.isCloudConnected || !appState.householdCode) return;
+
+      try {
+        const monthDocRef = doc(db, "budgets", appState.householdCode, "months", monthKey);
+        const payload = {
+          ...appState.budgetData.months[monthKey],
+          startingBankBalance2026: appState.budgetData.startingBankBalance2026,
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(monthDocRef, payload, { merge: true });
+      } catch (err) {
+        console.error("Error writing to Firestore:", err);
+        showToast("Saved locally (Cloud sync retry pending)");
+      }
+    }
+
+    async function initFirestoreSync() {
+      let configObj = null;
+      if (typeof window.__firebase_config !== "undefined" && window.__firebase_config) {
+        configObj = typeof window.__firebase_config === "string"
+          ? JSON.parse(window.__firebase_config)
+          : window.__firebase_config;
+      } else {
+        configObj = parseFirebaseConfig(appState.firebaseConfigRaw);
+      }
+
+      if (!configObj) {
+        appState.isCloudConnected = false;
+        if (appState.firebaseConfigRaw && appState.firebaseConfigRaw.trim().length > 0) {
+          appState.cloudErrorMessage = "Could not read apiKey/projectId from pasted config. Please paste the full firebaseConfig block from Firebase Project Settings.";
+        } else {
+          appState.cloudErrorMessage = "";
+        }
+        updateSyncIndicatorUI();
+        return;
+      }
+
+      try {
+        const appName = "bt-budget-sync-app";
+        const existing = getApps().find((a) => a.name === appName);
+        const firebaseApp = existing || initializeApp(configObj, appName);
+        const auth = getAuth(firebaseApp);
+
+        if (typeof window.__initial_auth_token !== "undefined" && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        db = getFirestore(firebaseApp);
+        appState.isCloudConnected = true;
+        appState.cloudErrorMessage = "";
+        updateSyncIndicatorUI();
+        subscribeToMonthDocument(appState.selectedMonth);
+      } catch (err) {
+        console.error("Firebase initialization failed:", err);
+        appState.isCloudConnected = false;
+        appState.cloudErrorMessage = `Firebase auth/init failed: ${err.message}. Verify Anonymous Auth & Firestore Rules.`;
+        updateSyncIndicatorUI();
+      }
+    }
+
     function formatCurrency(val) {
       const num = Number(val) || 0;
       return num.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -690,197 +852,37 @@
       }, 2200);
     }
 
-    function parseFirebaseConfig(raw) {
-      if (!raw || !raw.trim()) return null;
-      try {
-        const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId", "measurementId"];
-        const extracted = {};
-        keys.forEach((k) => {
-          const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
-          const match = raw.match(regex);
-          if (match && match[1]) {
-            extracted[k] = match[1].trim();
-          }
-        });
-        if (extracted.apiKey && extracted.projectId) {
-          return extracted;
-        }
-
-        let cleaned = raw.trim();
-        const braceStart = cleaned.indexOf("{");
-        const braceEnd = cleaned.lastIndexOf("}");
-        if (braceStart !== -1 && braceEnd !== -1) {
-          cleaned = cleaned.slice(braceStart, braceEnd + 1);
-        }
-        cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
-        cleaned = cleaned.replace(/'/g, '"');
-        cleaned = cleaned.replace(/,\s*}/g, "}");
-        return JSON.parse(cleaned);
-      } catch (e) {
-        return null;
-      }
+    function closeAllModals() {
+      const modalIds = ["itemModal", "amountModal", "payAgainModal", "syncModal"];
+      modalIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      appState.editingItemId = null;
+      appState.payAgainItemId = null;
+      appState.quickEditTarget = null;
     }
 
-    async function initFirestoreSync() {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
+    function openPayAgainModal(item) {
+      appState.payAgainItemId = item.id;
+      const msgEl = document.getElementById("payAgainModalMessage");
+      const amountInput = document.getElementById("payAgainAmountInput");
+      const paymentCount = Array.isArray(item.payments) && item.payments.length > 0 ? item.payments.length : 1;
+      if (msgEl) {
+        msgEl.textContent = `You have already paid "${item.name}" ${paymentCount > 1 ? `${paymentCount} times (` : "("}${formatCurrency(item.actual)}) this month. Enter the additional payment amount below to pay it again, or reset it to Unpaid:`;
       }
-
-      if (!appState.firebaseConfigRaw || !appState.firebaseConfigRaw.trim()) {
-        appState.isCloudConnected = false;
-        appState.cloudErrorMessage = "";
-        updateSyncIndicatorUI();
-        return;
+      if (amountInput) {
+        const defaultNextAmt = Number(item.baseline) > 0 ? Number(item.baseline) : (Number(item.actual) || 0);
+        amountInput.value = defaultNextAmt.toFixed(2);
       }
-
-      const config = parseFirebaseConfig(appState.firebaseConfigRaw);
-      if (!config || !config.apiKey || !config.projectId) {
-        appState.isCloudConnected = false;
-        appState.cloudErrorMessage = "Could not read apiKey or projectId from the pasted text. Please paste the firebaseConfig block from Firebase Project Settings.";
-        updateSyncIndicatorUI();
-        return;
-      }
-
-      try {
-        const existingApp = getApps().find((a) => a.name === "bt-budget-sync");
-        const fbApp = existingApp || initializeApp(config, "bt-budget-sync");
-        const auth = getAuth(fbApp);
-
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        db = getFirestore(fbApp);
-        subscribeToMonthDocument(appState.selectedMonth);
-      } catch (err) {
-        console.warn("Firestore connection fallback to local storage:", err);
-        appState.isCloudConnected = false;
-        appState.cloudErrorMessage = err.code === "permission-denied"
-          ? "Permission denied by Firestore rules. Ensure Anonymous Auth is enabled and rules allow read/write on budgets/{householdCode}/months/{monthId}."
-          : (err.message || "Could not connect to Firebase.");
-        updateSyncIndicatorUI();
-      }
-    }
-
-    function subscribeToMonthDocument(monthKey) {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
-      }
-      if (!db || !appState.householdCode) return;
-
-      const safeCode = appState.householdCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-      if (!safeCode) return;
-
-      const docRef = doc(db, "budgets", safeCode, "months", monthKey);
-      unsubscribeSnapshot = onSnapshot(
-        docRef,
-        (snapshot) => {
-          appState.isCloudConnected = true;
-          appState.cloudErrorMessage = "";
-          updateSyncIndicatorUI();
-
-          if (snapshot.exists()) {
-            const remoteData = snapshot.data();
-            if (remoteData && Array.isArray(remoteData.paychecks) && Array.isArray(remoteData.expenses)) {
-              const paychecksList = [...remoteData.paychecks];
-              if (!paychecksList.some((p) => p.id === "beginning-balance")) {
-                paychecksList.unshift({
-                  id: "beginning-balance",
-                  label: "Beginning Balance",
-                  owner: "Joint",
-                  payDay: "1st of Mo",
-                  baseline: 0.00,
-                  actual: 0.00,
-                  received: true
-                });
-              }
-              appState.budgetData.months[monthKey] = {
-                ...appState.budgetData.months[monthKey],
-                paychecks: paychecksList,
-                expenses: remoteData.expenses
-              };
-              if (typeof remoteData.startingBankBalance2026 === "number") {
-                appState.budgetData.startingBankBalance2026 = remoteData.startingBankBalance2026;
-              }
-              persistLocal();
-              renderAll();
-            }
-          } else {
-            pushMonthToFirestore(monthKey);
-          }
-        },
-        (error) => {
-          console.warn("Firestore listener error:", error);
-          appState.isCloudConnected = false;
-          appState.cloudErrorMessage = error.code === "permission-denied"
-            ? "Permission denied by Firestore rules. Update rules to allow budgets/{householdCode}/months/{monthId}."
-            : (error.message || "Firestore sync interrupted.");
-          updateSyncIndicatorUI();
-        }
-      );
-    }
-
-    async function pushMonthToFirestore(monthKey) {
-      persistLocal();
-      if (!db || !appState.isCloudConnected) return;
-
-      try {
-        const safeCode = appState.householdCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        const monthObj = appState.budgetData.months[monthKey];
-        if (!safeCode || !monthObj) return;
-
-        const docRef = doc(db, "budgets", safeCode, "months", monthKey);
-        await setDoc(docRef, {
-          monthKey: monthObj.monthKey,
-          label: monthObj.label,
-          paychecks: monthObj.paychecks,
-          expenses: monthObj.expenses,
-          startingBankBalance2026: appState.budgetData.startingBankBalance2026,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-      } catch (err) {
-        console.warn("Firestore write fallback:", err);
-        appState.isCloudConnected = false;
-        appState.cloudErrorMessage = err.code === "permission-denied"
-          ? "Permission denied writing to Firestore."
-          : (err.message || "Write error.");
-        updateSyncIndicatorUI();
-      }
-    }
-
-    function updateSyncIndicatorUI() {
-      const dot = document.getElementById("syncStatusDot");
-      const codeLabel = document.getElementById("headerHouseholdCode");
-      const banner = document.getElementById("syncBanner");
-      const bannerTitle = document.getElementById("syncBannerTitle");
-      const bannerDesc = document.getElementById("syncBannerDesc");
-
-      if (codeLabel) codeLabel.textContent = appState.householdCode || "BT-2026-HOME";
-
-      if (appState.isCloudConnected) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        if (banner) {
-          banner.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-start gap-2.5";
-          bannerTitle.textContent = "Live Two-Phone Sync Connected";
-          bannerDesc.textContent = `Synced with Firestore under household code ${appState.householdCode}.`;
-        }
-      } else if (appState.cloudErrorMessage) {
-        dot.className = "w-2 h-2 rounded-full bg-rose-400";
-        if (banner) {
-          banner.className = "p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5";
-          bannerTitle.textContent = "Firestore Permission / Connection Notice (Saved Locally)";
-          bannerDesc.textContent = appState.cloudErrorMessage;
-        }
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-        if (banner) {
-          banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5";
-          bannerTitle.textContent = "Local Offline Mode Active";
-          bannerDesc.textContent = "Changes are saved instantly on this phone. Paste your Firebase config below so Brandoe & Terrilyn's phones sync in real time.";
+      const modal = document.getElementById("payAgainModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        if (amountInput) {
+          setTimeout(() => {
+            amountInput.focus();
+            amountInput.select();
+          }, 40);
         }
       }
     }
@@ -1026,14 +1028,24 @@
         .sort((a, b) => b[1].actual - a[1].actual)
         .forEach(([catName, vals]) => {
           const isOver = vals.baseline > 0 && vals.actual > vals.baseline + 0.01;
-          const row = document.createElement("div");
-          row.className = "flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/60";
+          const row = document.createElement("button");
+          row.type = "button";
+          row.title = `Tap to rename "${catName}"`;
+          row.className = "flex items-center justify-between bg-slate-50 hover:bg-slate-100 active:bg-slate-200 transition px-2.5 py-1.5 rounded-xl border border-slate-200/60 text-left w-full";
           row.innerHTML = `
-            <span class="font-medium text-slate-700 truncate pr-2">${catName}</span>
-            <span class="tabular-nums font-bold ${isOver ? "text-rose-600" : "text-slate-800"}">
+            <span class="font-medium text-slate-700 truncate pr-2 flex items-center gap-1">
+              <span class="truncate">${catName}</span>
+              <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </span>
+            <span class="tabular-nums font-bold shrink-0 ${isOver ? "text-rose-600" : "text-slate-800"}">
               ${formatCurrency(vals.actual)}${vals.baseline > 0 ? ` <span class="text-[10px] font-normal text-slate-400">/ ${formatCurrency(vals.baseline)}</span>` : ""}
             </span>
           `;
+          row.addEventListener("click", () => {
+            openRenameCategoryModal(catName);
+          });
           breakdownContainer.appendChild(row);
         });
     }
@@ -1191,6 +1203,14 @@
         const isPending = Boolean(item.pending);
         const isCleared = Boolean(item.paid) && !isPending;
         const commentText = (item.comment || "").trim();
+        const paymentsList = Array.isArray(item.payments) ? item.payments : [];
+        const paidCount = paymentsList.length > 1 ? paymentsList.length : (item.paid || item.pending ? 1 : 0);
+        const paidMultiBadge = paidCount > 1
+          ? `<span class="text-[10px] font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded shrink-0">Paid ${paidCount}x</span>`
+          : "";
+        const paymentHistoryLine = paymentsList.length > 1
+          ? `<div class="text-[11px] font-medium text-amber-800 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-lg mt-1 inline-block max-w-full truncate">🧾 ${paymentsList.length} Payments: ${paymentsList.map((amt) => formatCurrency(amt)).join(" + ")}</div>`
+          : "";
 
         const row = document.createElement("div");
         row.className = `px-4 py-3 flex items-center justify-between gap-2.5 transition ${
@@ -1222,12 +1242,14 @@
                 <span class="text-sm font-bold truncate ${isCleared ? "line-through text-slate-400" : "text-slate-900"}">
                   ${item.name}
                 </span>
+                ${paidMultiBadge}
               </div>
               <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span>${item.category}</span>
                 ${item.autoPay ? '<span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 rounded">Auto-Pay</span>' : ""}
                 ${baselineNum > 0 ? `<span>• Base: ${formatCurrency(baselineNum)}</span>` : ""}
               </div>
+              ${paymentHistoryLine}
               ${commentText ? `<div class="text-[11px] text-slate-600 italic mt-1 bg-slate-100/80 px-2 py-0.5 rounded-lg inline-block max-w-full truncate">💬 ${commentText}</div>` : ""}
             </div>
           </div>
@@ -1269,12 +1291,16 @@
               if ((Number(item.actual) || 0) === 0 && Number(item.baseline) > 0) {
                 item.actual = Number(item.baseline);
               }
+              item.payments = [Number(item.actual) || 0];
               pushMonthToFirestore(appState.selectedMonth);
               renderAll();
               showToast(`Paid (Pending Clear): ${item.name}`);
             } else if (item.pending) {
               item.paid = true;
               item.pending = false;
+              if (!Array.isArray(item.payments) || item.payments.length === 0) {
+                item.payments = [Number(item.actual) || 0];
+              }
               pushMonthToFirestore(appState.selectedMonth);
               renderAll();
               showToast(`Cleared Bank: ${item.name}`);
@@ -1291,23 +1317,27 @@
           const item = monthObj.expenses.find((e) => e.id === id);
           if (item) {
             if (!item.paid && !item.pending) {
-              item.pending = true;
               item.paid = true;
+              item.pending = true;
               if ((Number(item.actual) || 0) === 0 && Number(item.baseline) > 0) {
                 item.actual = Number(item.baseline);
               }
-              pushMonthToFirestore(appState.selectedMonth);
-              renderAll();
+              item.payments = [Number(item.actual) || 0];
               showToast(`Paid (Pending Clear): ${item.name}`);
             } else if (item.pending) {
-              item.pending = false;
               item.paid = true;
-              pushMonthToFirestore(appState.selectedMonth);
-              renderAll();
+              item.pending = false;
+              if (!Array.isArray(item.payments) || item.payments.length === 0) {
+                item.payments = [Number(item.actual) || 0];
+              }
               showToast(`Cleared Bank: ${item.name}`);
             } else {
-              openPayAgainModal(item);
+              item.paid = true;
+              item.pending = true;
+              showToast(`Marked Pending: ${item.name}`);
             }
+            pushMonthToFirestore(appState.selectedMonth);
+            renderAll();
           }
         });
       });
@@ -1334,38 +1364,69 @@
     }
 
     function renderAll() {
-      renderMonthPills();
       const rollingMap = computeRollingBalances();
+      renderMonthPills();
       renderSummaryCards(rollingMap);
       renderPaychecks();
       renderExpenses();
       updateSyncIndicatorUI();
     }
 
-    function closeAllModals() {
-      document.getElementById("itemModal").classList.add("hidden");
-      document.getElementById("amountModal").classList.add("hidden");
-      document.getElementById("payAgainModal").classList.add("hidden");
-      document.getElementById("syncModal").classList.add("hidden");
-    }
+    function syncCategoryDropdownOptions(selectedValue = null) {
+      const selectEl = document.getElementById("itemCategory");
+      const defaultCats = [
+        "Housing",
+        "Utilities",
+        "Auto & Fuel",
+        "Groceries",
+        "Household",
+        "Dining & Date Nights",
+        "Credit Cards",
+        "Subscriptions",
+        "Medical & Health",
+        "Savings & Buffer"
+      ];
+      const existingCats = new Set(defaultCats);
+      Object.values(appState.budgetData.months).forEach((m) => {
+        if (Array.isArray(m.expenses)) {
+          m.expenses.forEach((e) => {
+            if (e.category && e.category.trim()) existingCats.add(e.category.trim());
+          });
+        }
+      });
+      if (selectedValue && selectedValue.trim()) {
+        existingCats.add(selectedValue.trim());
+      }
 
-    function openPayAgainModal(item) {
-      appState.payAgainItemId = item.id;
-      const monthMeta = MONTHS_2026.find((m) => m.key === appState.selectedMonth);
-      const monthLabel = monthMeta ? monthMeta.label : "this month";
-      document.getElementById("payAgainMessage").textContent =
-        `"${item.name}" (${formatCurrency(item.actual)}) is already marked Cleared for ${monthLabel}. Do you want to pay this bill again or reset it?`;
-      document.getElementById("payAgainModal").classList.remove("hidden");
+      selectEl.innerHTML = "";
+      existingCats.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        selectEl.appendChild(opt);
+      });
+      if (selectedValue) {
+        selectEl.value = selectedValue;
+      }
     }
 
     function openItemModal(existingItem = null) {
       const modal = document.getElementById("itemModal");
       const title = document.getElementById("itemModalTitle");
       const deleteBtn = document.getElementById("deleteItemBtn");
+      const catSelect = document.getElementById("itemCategory");
+      const customCatInput = document.getElementById("itemCustomCategory");
+      const toggleCatBtn = document.getElementById("toggleRenameCategoryBtn");
+
+      catSelect.classList.remove("hidden");
+      customCatInput.classList.add("hidden");
+      customCatInput.value = "";
+      toggleCatBtn.textContent = "Rename / Custom";
 
       if (existingItem) {
         appState.editingItemId = existingItem.id;
         title.textContent = "Edit Budget Item";
+        syncCategoryDropdownOptions(existingItem.category);
         document.getElementById("editItemId").value = existingItem.id;
         document.getElementById("itemCategory").value = existingItem.category;
         document.getElementById("itemDueDay").value = existingItem.dueDay;
@@ -1380,6 +1441,7 @@
       } else {
         appState.editingItemId = null;
         title.textContent = "Add New Budget Bill";
+        syncCategoryDropdownOptions("Utilities");
         document.getElementById("editItemId").value = "";
         document.getElementById("itemCategory").value = "Utilities";
         document.getElementById("itemDueDay").value = 15;
@@ -1401,14 +1463,39 @@
       document.getElementById("amountModalTitle").textContent = titleText;
       document.getElementById("amountModalSubtitle").textContent =
         type === "startBalance"
-          ? "Set your January 1, 2026 opening checking balance"
+          ? "Set your opening balance"
           : `Baseline Budget: ${formatCurrency(baselineVal)}`;
-      const input = document.getElementById("quickAmountInput");
-      input.value = Number(currentActualVal).toFixed(2);
+      document.getElementById("quickAmountLabel").textContent = "Actual Amount ($)";
+      const numInput = document.getElementById("quickAmountInput");
+      const textInput = document.getElementById("quickTextInput");
+      textInput.classList.add("hidden");
+      textInput.required = false;
+      numInput.classList.remove("hidden");
+      numInput.required = true;
+      numInput.value = Number(currentActualVal).toFixed(2);
       document.getElementById("amountModal").classList.remove("hidden");
       setTimeout(() => {
-        input.focus();
-        input.select();
+        numInput.focus();
+        numInput.select();
+      }, 40);
+    }
+
+    function openRenameCategoryModal(oldCategoryName) {
+      appState.quickEditTarget = { type: "renameCategory", oldName: oldCategoryName };
+      document.getElementById("amountModalTitle").textContent = "Rename Category";
+      document.getElementById("amountModalSubtitle").textContent = `Renames "${oldCategoryName}" across all bills in this month`;
+      document.getElementById("quickAmountLabel").textContent = "New Category Name";
+      const numInput = document.getElementById("quickAmountInput");
+      const textInput = document.getElementById("quickTextInput");
+      numInput.classList.add("hidden");
+      numInput.required = false;
+      textInput.classList.remove("hidden");
+      textInput.required = true;
+      textInput.value = oldCategoryName;
+      document.getElementById("amountModal").classList.remove("hidden");
+      setTimeout(() => {
+        textInput.focus();
+        textInput.select();
       }, 40);
     }
 
@@ -1448,10 +1535,31 @@
 
       document.getElementById("amountForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const val = parseFloat(document.getElementById("quickAmountInput").value);
-        if (isNaN(val) || !appState.quickEditTarget) return;
+        if (!appState.quickEditTarget) return;
 
         const monthObj = appState.budgetData.months[appState.selectedMonth];
+        if (appState.quickEditTarget.type === "renameCategory") {
+          const newCatName = document.getElementById("quickTextInput").value.trim();
+          const oldCatName = appState.quickEditTarget.oldName;
+          if (!newCatName || newCatName === oldCatName) {
+            closeAllModals();
+            return;
+          }
+          monthObj.expenses.forEach((exp) => {
+            if (exp.category === oldCatName) {
+              exp.category = newCatName;
+            }
+          });
+          pushMonthToFirestore(appState.selectedMonth);
+          closeAllModals();
+          renderAll();
+          showToast(`Renamed "${oldCatName}" to "${newCatName}"`);
+          return;
+        }
+
+        const val = parseFloat(document.getElementById("quickAmountInput").value);
+        if (isNaN(val)) return;
+
         if (appState.quickEditTarget.type === "startBalance") {
           appState.budgetData.startingBankBalance2026 = val;
         } else if (appState.quickEditTarget.type === "paycheck") {
@@ -1459,7 +1567,14 @@
           if (chk) chk.actual = val;
         } else if (appState.quickEditTarget.type === "expense") {
           const exp = monthObj.expenses.find((item) => item.id === appState.quickEditTarget.id);
-          if (exp) exp.actual = val;
+          if (exp) {
+            exp.actual = val;
+            if (Array.isArray(exp.payments) && exp.payments.length === 1) {
+              exp.payments = [val];
+            } else if (Array.isArray(exp.payments) && exp.payments.length > 1) {
+              exp.payments = [];
+            }
+          }
         }
 
         pushMonthToFirestore(appState.selectedMonth);
@@ -1470,6 +1585,26 @@
 
       document.getElementById("openAddExpenseBtn").addEventListener("click", () => {
         openItemModal(null);
+      });
+
+      document.getElementById("toggleRenameCategoryBtn").addEventListener("click", () => {
+        const catSelect = document.getElementById("itemCategory");
+        const customCatInput = document.getElementById("itemCustomCategory");
+        const toggleCatBtn = document.getElementById("toggleRenameCategoryBtn");
+        const isUsingCustom = !customCatInput.classList.contains("hidden");
+
+        if (isUsingCustom) {
+          customCatInput.classList.add("hidden");
+          catSelect.classList.remove("hidden");
+          toggleCatBtn.textContent = "Rename / Custom";
+        } else {
+          customCatInput.value = catSelect.value;
+          catSelect.classList.add("hidden");
+          customCatInput.classList.remove("hidden");
+          toggleCatBtn.textContent = "Use Dropdown";
+          customCatInput.focus();
+          customCatInput.select();
+        }
       });
 
       const pendingCheckbox = document.getElementById("itemPending");
@@ -1484,7 +1619,10 @@
       document.getElementById("itemForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const monthObj = appState.budgetData.months[appState.selectedMonth];
-        const category = document.getElementById("itemCategory").value;
+        const catSelect = document.getElementById("itemCategory");
+        const customCatInput = document.getElementById("itemCustomCategory");
+        const isCustom = !customCatInput.classList.contains("hidden");
+        const category = (isCustom ? customCatInput.value.trim() : catSelect.value) || "Utilities";
         const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById("itemDueDay").value, 10) || 1));
         const name = document.getElementById("itemName").value.trim();
         const baselineRaw = document.getElementById("itemBaseline").value.trim();
@@ -1523,7 +1661,8 @@
             comment,
             autoPay,
             pending,
-            paid
+            paid,
+            payments: paid ? [actual] : []
           });
           showToast(`Added ${name}`);
         }
@@ -1537,12 +1676,21 @@
         if (!appState.payAgainItemId) return;
         const monthObj = appState.budgetData.months[appState.selectedMonth];
         const item = monthObj.expenses.find((e) => e.id === appState.payAgainItemId);
+        const amountInput = document.getElementById("payAgainAmountInput");
+        const extraAmt = amountInput ? (parseFloat(amountInput.value) || 0) : 0;
         if (item) {
+          const prevTotal = Number(item.actual) || 0;
+          const existingPayments = Array.isArray(item.payments) && item.payments.length > 0
+            ? [...item.payments]
+            : (prevTotal > 0 ? [prevTotal] : []);
+          existingPayments.push(extraAmt);
+          item.payments = existingPayments;
+          item.actual = existingPayments.reduce((sum, v) => sum + (Number(v) || 0), 0);
           item.paid = true;
           item.pending = true;
           pushMonthToFirestore(appState.selectedMonth);
           renderAll();
-          showToast(`Paying Again (Pending Yellow): ${item.name}`);
+          showToast(`Paid ${existingPayments.length}x (${formatCurrency(item.actual)} total): ${item.name}`);
         }
         closeAllModals();
       });
@@ -1554,9 +1702,8 @@
         if (item) {
           item.paid = false;
           item.pending = false;
-          if (Number(item.actual) === Number(item.baseline)) {
-            item.actual = 0;
-          }
+          item.payments = [];
+          item.actual = 0;
           pushMonthToFirestore(appState.selectedMonth);
           renderAll();
           showToast(`Reset to Unpaid: ${item.name}`);
@@ -1584,7 +1731,6 @@
         const currentMonth = appState.budgetData.months[appState.selectedMonth];
         const targetNextMonth = appState.budgetData.months[nextMonthMeta.key];
 
-        // Copy paycheck structure starting at $0.00 actuals with no balance carried over
         targetNextMonth.paychecks = currentMonth.paychecks.map((p) => ({
           ...p,
           actual: 0,
