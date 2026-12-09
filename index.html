@@ -127,25 +127,18 @@
 
     <!-- Budget vs Actual Progress Overview -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
           <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
           <span id="progressSectionTitle">December 2026 Cashflow &amp; Bill Progress</span>
         </h2>
-        <span id="budgetUtilizationPct" class="text-xs font-bold text-slate-600 tabular-nums">0% Paid</span>
-      </div>
-
-      <!-- Progress Bar: Paid vs Remaining Budget -->
-      <div>
-        <div class="flex justify-between text-xs mb-1">
-          <span class="text-slate-600 font-medium">Paid Bills: <strong id="progressPaidAmount" class="text-emerald-700 tabular-nums">$0</strong></span>
-          <span class="text-slate-500">Remaining: <strong id="progressUnpaidAmount" class="text-amber-600 tabular-nums">$0</strong></span>
-        </div>
-        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex p-0.5 border border-slate-200/60">
-          <div id="barPaidSegment" class="h-full bg-emerald-500 rounded-l-full transition-all duration-300" style="width: 0%"></div>
-          <div id="barUnpaidSegment" class="h-full bg-amber-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openAddCategoryBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition active:scale-95">
+            + Add Category
+          </button>
+          <span id="budgetUtilizationPct" class="text-xs font-bold text-slate-600 tabular-nums">0% Paid</span>
         </div>
       </div>
 
@@ -591,6 +584,7 @@
       return {
         year: 2026,
         startingBankBalance2026: 0.00,
+        customCategories: [],
         months
       };
     }
@@ -601,6 +595,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months && parsed.months["2026-01"]) {
+            if (!Array.isArray(parsed.customCategories)) {
+              parsed.customCategories = [];
+            }
             Object.values(parsed.months).forEach((m) => {
               if (Array.isArray(m.paychecks) && !m.paychecks.some((p) => p.id === "beginning-balance")) {
                 m.paychecks.unshift({
@@ -749,6 +746,13 @@
               if (typeof remoteData.startingBankBalance2026 === "number") {
                 appState.budgetData.startingBankBalance2026 = remoteData.startingBankBalance2026;
               }
+              if (Array.isArray(remoteData.customCategories)) {
+                const mergedCats = new Set([
+                  ...(appState.budgetData.customCategories || []),
+                  ...remoteData.customCategories
+                ]);
+                appState.budgetData.customCategories = Array.from(mergedCats);
+              }
               persistLocal();
               renderAll();
             }
@@ -774,6 +778,7 @@
         const payload = {
           ...appState.budgetData.months[monthKey],
           startingBankBalance2026: appState.budgetData.startingBankBalance2026,
+          customCategories: appState.budgetData.customCategories || [],
           updatedAt: new Date().toISOString()
         };
         await setDoc(monthDocRef, payload, { merge: true });
@@ -1027,6 +1032,11 @@
 
       const monthObj = appState.budgetData.months[appState.selectedMonth];
       const catTotals = {};
+      (appState.budgetData.customCategories || []).forEach((customCat) => {
+        if (customCat && customCat.trim()) {
+          catTotals[customCat.trim()] = { baseline: 0, actual: 0 };
+        }
+      });
       monthObj.expenses.forEach((exp) => {
         if (!catTotals[exp.category]) {
           catTotals[exp.category] = { baseline: 0, actual: 0 };
@@ -1411,6 +1421,9 @@
         "Savings & Buffer"
       ];
       const existingCats = new Set(defaultCats);
+      (appState.budgetData.customCategories || []).forEach((c) => {
+        if (c && c.trim()) existingCats.add(c.trim());
+      });
       Object.values(appState.budgetData.months).forEach((m) => {
         if (Array.isArray(m.expenses)) {
           m.expenses.forEach((e) => {
@@ -1523,6 +1536,24 @@
       }, 40);
     }
 
+    function openAddCategoryModal() {
+      appState.quickEditTarget = { type: "addCategory" };
+      document.getElementById("amountModalTitle").textContent = "Add New Category";
+      document.getElementById("amountModalSubtitle").textContent = "Creates a category available for all bills & months";
+      document.getElementById("quickAmountLabel").textContent = "Category Name";
+      const numInput = document.getElementById("quickAmountInput");
+      const textInput = document.getElementById("quickTextInput");
+      numInput.classList.add("hidden");
+      numInput.required = false;
+      textInput.classList.remove("hidden");
+      textInput.required = true;
+      textInput.value = "";
+      document.getElementById("amountModal").classList.remove("hidden");
+      setTimeout(() => {
+        textInput.focus();
+      }, 40);
+    }
+
     function setupEventListeners() {
       document.querySelectorAll(".close-modal-btn").forEach((btn) => {
         btn.addEventListener("click", closeAllModals);
@@ -1574,6 +1605,25 @@
         if (!appState.quickEditTarget) return;
 
         const monthObj = appState.budgetData.months[appState.selectedMonth];
+        if (appState.quickEditTarget.type === "addCategory") {
+          const newCatName = document.getElementById("quickTextInput").value.trim();
+          if (!newCatName) {
+            closeAllModals();
+            return;
+          }
+          if (!Array.isArray(appState.budgetData.customCategories)) {
+            appState.budgetData.customCategories = [];
+          }
+          if (!appState.budgetData.customCategories.some((c) => c.toLowerCase() === newCatName.toLowerCase())) {
+            appState.budgetData.customCategories.push(newCatName);
+          }
+          pushMonthToFirestore(appState.selectedMonth);
+          closeAllModals();
+          renderAll();
+          showToast(`Added category "${newCatName}"`);
+          return;
+        }
+
         if (appState.quickEditTarget.type === "renameCategory") {
           const newCatName = document.getElementById("quickTextInput").value.trim();
           const oldCatName = appState.quickEditTarget.oldName;
@@ -1586,6 +1636,11 @@
               exp.category = newCatName;
             }
           });
+          if (Array.isArray(appState.budgetData.customCategories)) {
+            appState.budgetData.customCategories = appState.budgetData.customCategories.map((c) =>
+              c === oldCatName ? newCatName : c
+            );
+          }
           pushMonthToFirestore(appState.selectedMonth);
           closeAllModals();
           renderAll();
@@ -1623,24 +1678,8 @@
         openItemModal(null);
       });
 
-      document.getElementById("toggleRenameCategoryBtn").addEventListener("click", () => {
-        const catSelect = document.getElementById("itemCategory");
-        const customCatInput = document.getElementById("itemCustomCategory");
-        const toggleCatBtn = document.getElementById("toggleRenameCategoryBtn");
-        const isUsingCustom = !customCatInput.classList.contains("hidden");
-
-        if (isUsingCustom) {
-          customCatInput.classList.add("hidden");
-          catSelect.classList.remove("hidden");
-          toggleCatBtn.textContent = "Rename / Custom";
-        } else {
-          customCatInput.value = catSelect.value;
-          catSelect.classList.add("hidden");
-          customCatInput.classList.remove("hidden");
-          toggleCatBtn.textContent = "Use Dropdown";
-          customCatInput.focus();
-          customCatInput.select();
-        }
+      document.getElementById("openAddCategoryBtn").addEventListener("click", () => {
+        openAddCategoryModal();
       });
 
       const pendingCheckbox = document.getElementById("itemPending");
@@ -1671,6 +1710,13 @@
         const paid = pending || cleared;
 
         if (!name) return;
+
+        if (!Array.isArray(appState.budgetData.customCategories)) {
+          appState.budgetData.customCategories = [];
+        }
+        if (isCustom && category && !appState.budgetData.customCategories.some((c) => c.toLowerCase() === category.toLowerCase())) {
+          appState.budgetData.customCategories.push(category);
+        }
 
         if (appState.editingItemId) {
           const existing = monthObj.expenses.find((item) => item.id === appState.editingItemId);
