@@ -57,16 +57,37 @@
       </button>
     </div>
 
-    <!-- Horizontal 2026 Month Selector Strip -->
-    <div class="bg-slate-950/60 border-t border-slate-800">
+    <!-- Primary View Switcher Tabs: Monthly Budget vs. Persistent Transaction Ledger -->
+    <div class="bg-slate-900 border-t border-slate-800 px-3 py-1.5">
+      <div class="max-w-[680px] mx-auto grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <button id="tabBudgetBtn" type="button" class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-xs transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <span>Monthly Budget</span>
+        </button>
+        <button id="tabLedgerBtn" type="button" class="py-1.5 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Transaction Ledger</span>
+          <span id="headerLedgerCountBadge" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-slate-800 text-emerald-300">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Horizontal 2026 Month Selector Strip (Shown on Monthly Budget tab) -->
+    <div id="monthStripBar" class="bg-slate-950/60 border-t border-slate-800">
       <div id="monthPillsContainer" class="max-w-[680px] mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <!-- Populated dynamically by JS -->
       </div>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="max-w-[680px] mx-auto px-3 sm:px-4 pt-4 space-y-4">
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: MONTHLY BUDGET VIEW                                           -->
+  <!-- ===================================================================== -->
+  <main id="budgetMainView" class="max-w-[680px] mx-auto px-3 sm:px-4 pt-4 space-y-4">
 
     <!-- Executive Summary Cards (2x2 Grid) -->
     <section aria-label="Monthly Financial Summary" class="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -247,6 +268,104 @@
 
   </main>
 
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PERSISTENT TRANSACTION LEDGER TAB                             -->
+  <!-- ===================================================================== -->
+  <main id="ledgerMainView" class="hidden max-w-[680px] mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- Persistent Ledger Summary Cards -->
+    <section aria-label="Transaction Ledger Totals" class="grid grid-cols-3 gap-2.5">
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Inflow</span>
+          <span class="text-xs font-extrabold text-sky-600">&uarr;</span>
+        </div>
+        <div id="ledgerTotalDeposits" class="text-base sm:text-xl font-extrabold text-slate-900 tabular-nums">$0.00</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">All-time deposits</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Outflow</span>
+          <span class="text-xs font-extrabold text-rose-600">&darr;</span>
+        </div>
+        <div id="ledgerTotalOutflow" class="text-base sm:text-xl font-extrabold text-slate-900 tabular-nums">$0.00</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">All-time payments</div>
+      </div>
+
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 shadow-sm border border-slate-700">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Ledger Net</span>
+          <span class="text-[10px] font-semibold text-emerald-400">PERM</span>
+        </div>
+        <div id="ledgerNetBalance" class="text-base sm:text-xl font-extrabold text-emerald-400 tabular-nums">$0.00</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Never resets monthly</div>
+      </div>
+    </section>
+
+    <!-- Info Banner Explaining Persistent Storage -->
+    <div class="bg-emerald-50 border border-emerald-200/90 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-900">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span><strong>Permanent History:</strong> Stays intact even when you reset or start a new month.</span>
+      </div>
+      <button id="exportLedgerCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold text-[11px] hover:bg-emerald-100 shrink-0 transition">
+        Export CSV
+      </button>
+    </div>
+
+    <!-- Transaction Ledger Table / List Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Transaction Ledger</h2>
+            <p class="text-[11px] text-slate-500">Tap status pill to cycle Due &rarr; Pending &rarr; Cleared</p>
+          </div>
+          <button id="openAddLedgerTxBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-sm flex items-center gap-1">
+            <span>+ Log Entry</span>
+          </button>
+        </div>
+
+        <!-- Filters: Type, Status, and Search -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="ledgerTypeFilter" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="all">All Types</option>
+            <option value="payment">Payments / Outflow Only</option>
+            <option value="deposit">Deposits / Income Only</option>
+          </select>
+
+          <select id="ledgerStatusFilter" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="all">All Statuses</option>
+            <option value="due">Due Only</option>
+            <option value="pending">Pending Only</option>
+            <option value="cleared">Cleared Only</option>
+          </select>
+
+          <div class="relative">
+            <input id="ledgerSearchInput" type="text" placeholder="Search ledger..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ledger Rows Container -->
+      <div id="ledgerTransactionsList" class="divide-y divide-slate-100">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs">
+        <span class="font-semibold text-slate-600">Showing <strong id="ledgerShowingCount" class="text-slate-900">0</strong> entries</span>
+        <span class="text-slate-500">Filtered Total: <strong id="ledgerFilteredTotal" class="text-slate-900 tabular-nums">$0.00</strong></span>
+      </div>
+    </section>
+
+  </main>
+
   <!-- Sticky Bottom Quick Summary Bar (Mobile Friendly) -->
   <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
     <div class="max-w-[680px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
@@ -362,6 +481,83 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 1B: Add / Edit Transaction Ledger Entry Modal                   -->
+  <!-- ===================================================================== -->
+  <div id="ledgerTxModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="ledgerTxModalTitle" class="text-base font-bold">Log Ledger Transaction</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="ledgerTxForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editLedgerTxId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Entry Type</label>
+            <select id="ledgerTxType" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="payment">Payment / Outflow</option>
+              <option value="deposit">Deposit / Income</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="ledgerTxDate" type="date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payee / Description</label>
+            <input id="ledgerTxName" type="text" placeholder="e.g., Chase Sapphire, Brandoe Check" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <input id="ledgerTxCategory" type="text" placeholder="e.g., Credit Cards, Income" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount ($)</label>
+            <input id="ledgerTxAmount" type="number" step="0.01" min="0" placeholder="0.00" required class="w-full px-3 py-2 text-sm font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bank Clearance Status</label>
+            <select id="ledgerTxStatus" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="due">Due</option>
+              <option value="pending" selected>Pending</option>
+              <option value="cleared">Cleared</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Confirmation # <span class="font-normal text-slate-400">(Optional)</span></label>
+          <input id="ledgerTxNotes" type="text" placeholder="Optional reference or memo..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button id="deleteLedgerTxBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="close-modal-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm">
+              Save Entry
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 2: Inline Quick Amount & Category Rename Editor                 -->
   <!-- ===================================================================== -->
   <div id="amountModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -468,7 +664,7 @@
               Copy
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">Use the exact same code on both phones (Firestore path: <code class="bg-slate-100 px-1 rounded">budgets/{code}/months/2026-MM</code>).</p>
+          <p class="text-[11px] text-slate-500 mt-1">Use the exact same code on both phones (Firestore path: <code class="bg-slate-100 px-1 rounded">budgets/{code}/months/...</code> &amp; <code class="bg-slate-100 px-1 rounded">ledger</code>).</p>
         </div>
 
         <!-- Firebase Web Config JSON / Snippet -->
@@ -480,7 +676,7 @@
         <!-- Import & Export Budget Backup -->
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="font-bold text-slate-800">Backup, Export &amp; Import Data</div>
-          <p class="text-[11px] text-slate-500">Download a JSON backup of all 12 months or restore from a saved file.</p>
+          <p class="text-[11px] text-slate-500">Download a JSON backup of all 12 months + your persistent Transaction Ledger, or restore from a saved file.</p>
           <div class="flex items-center gap-2">
             <button id="exportDataBtn" type="button" class="flex-1 py-2 px-3 rounded-xl font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center justify-center gap-1.5">
               <span>Export JSON</span>
@@ -493,8 +689,8 @@
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button id="resetDemoDataBtn" type="button" class="px-3 py-2 rounded-xl font-semibold text-rose-600 hover:bg-rose-50 transition">
-            Reset 2026 Baseline
+          <button id="resetDemoDataBtn" type="button" title="Resets monthly budget to $0.00 — keeps Transaction Ledger intact!" class="px-3 py-2 rounded-xl font-semibold text-rose-600 hover:bg-rose-50 transition">
+            Reset Monthly Budget
           </button>
           <div class="flex items-center gap-2">
             <button type="button" class="close-modal-btn px-4 py-2 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
@@ -527,7 +723,8 @@
     const STORAGE_KEYS = {
       HOUSEHOLD_CODE: "bt_budget_2026_household_code",
       FIREBASE_CONFIG: "bt_budget_2026_firebase_config",
-      BUDGET_DATA: "bt_budget_2026_data_v1"
+      BUDGET_DATA: "bt_budget_2026_data_v1",
+      PERSISTENT_LEDGER: "bt_budget_persistent_ledger_v1"
     };
 
     const MONTHS_2026 = [
@@ -636,26 +833,47 @@
       return createDefault2026Dataset();
     }
 
+    function loadPersistentLedger() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PERSISTENT_LEDGER);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn("Could not parse persistent ledger:", e);
+      }
+      return [];
+    }
+
     let appState = {
+      activeTab: "budget", // "budget" | "ledger"
       selectedMonth: "2026-12",
       filterStatus: "all",
       searchQuery: "",
+      ledgerTypeFilter: "all",
+      ledgerStatusFilter: "all",
+      ledgerSearchQuery: "",
       householdCode: localStorage.getItem(STORAGE_KEYS.HOUSEHOLD_CODE) || "BT-2026-HOME",
       firebaseConfigRaw: localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG) || "",
       budgetData: loadInitialBudgetData(),
+      persistentLedger: loadPersistentLedger(),
       isCloudConnected: false,
       cloudErrorMessage: "",
       editingItemId: null,
+      editingLedgerTxId: null,
       payAgainItemId: null,
       quickEditTarget: null
     };
 
     let db = null;
     let unsubscribeSnapshot = null;
+    let unsubscribeLedgerSnapshot = null;
 
     function persistLocal() {
       try {
         localStorage.setItem(STORAGE_KEYS.BUDGET_DATA, JSON.stringify(appState.budgetData));
+        localStorage.setItem(STORAGE_KEYS.PERSISTENT_LEDGER, JSON.stringify(appState.persistentLedger));
         localStorage.setItem(STORAGE_KEYS.HOUSEHOLD_CODE, appState.householdCode);
         localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, appState.firebaseConfigRaw);
       } catch (e) {
@@ -725,6 +943,50 @@
         banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5";
         bannerTitle.textContent = "Local Offline Mode Active";
         bannerDesc.textContent = "Changes save locally on this device. Paste your Firebase config below so both phones sync live.";
+      }
+    }
+
+    function subscribeToLedgerDocument() {
+      if (!db || !appState.householdCode) return;
+      if (unsubscribeLedgerSnapshot) {
+        unsubscribeLedgerSnapshot();
+        unsubscribeLedgerSnapshot = null;
+      }
+
+      // Stored in its own dedicated Firestore document ("ledger") separate from monthly documents
+      const ledgerDocRef = doc(db, "budgets", appState.householdCode, "months", "ledger");
+      unsubscribeLedgerSnapshot = onSnapshot(
+        ledgerDocRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const remoteData = snapshot.data();
+            if (remoteData && Array.isArray(remoteData.transactions)) {
+              appState.persistentLedger = remoteData.transactions;
+              persistLocal();
+              renderAll();
+            }
+          } else if (appState.persistentLedger.length > 0) {
+            pushLedgerToFirestore();
+          }
+        },
+        (error) => {
+          console.error("Firestore ledger listener error:", error);
+        }
+      );
+    }
+
+    async function pushLedgerToFirestore() {
+      persistLocal();
+      if (!db || !appState.isCloudConnected || !appState.householdCode) return;
+
+      try {
+        const ledgerDocRef = doc(db, "budgets", appState.householdCode, "months", "ledger");
+        await setDoc(ledgerDocRef, {
+          transactions: appState.persistentLedger,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.error("Error writing ledger to Firestore:", err);
       }
     }
 
@@ -842,11 +1104,54 @@
         appState.cloudErrorMessage = "";
         updateSyncIndicatorUI();
         subscribeToMonthDocument(appState.selectedMonth);
+        subscribeToLedgerDocument();
       } catch (err) {
         console.error("Firebase initialization failed:", err);
         appState.isCloudConnected = false;
         appState.cloudErrorMessage = `Firebase auth/init failed: ${err.message}. Verify Anonymous Auth & Firestore Rules.`;
         updateSyncIndicatorUI();
+      }
+    }
+
+    function getTodayDateISO() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function recordLedgerEntry({ type, name, category, amount, status, notes = "", sourceMonth = "", sourceItemId = "" }) {
+      const amt = Number(amount) || 0;
+      if (amt <= 0) return;
+
+      const entry = {
+        id: "tx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        date: getTodayDateISO(),
+        type: type === "deposit" ? "deposit" : "payment",
+        name: name || "Transaction",
+        category: category || "General",
+        amount: amt,
+        status: ["due", "pending", "cleared"].includes(status) ? status : "pending",
+        notes,
+        sourceMonth,
+        sourceItemId,
+        createdAt: new Date().toISOString()
+      };
+
+      appState.persistentLedger.unshift(entry);
+      pushLedgerToFirestore();
+      return entry;
+    }
+
+    function syncLinkedLedgerStatus(sourceMonth, sourceItemId, newStatus) {
+      if (!sourceItemId) return;
+      const matching = appState.persistentLedger.find(
+        (tx) => tx.sourceMonth === sourceMonth && tx.sourceItemId === sourceItemId
+      );
+      if (matching) {
+        matching.status = newStatus;
+        pushLedgerToFirestore();
       }
     }
 
@@ -887,14 +1192,41 @@
     }
 
     function closeAllModals() {
-      const modalIds = ["itemModal", "amountModal", "payAgainModal", "syncModal"];
+      const modalIds = ["itemModal", "ledgerTxModal", "amountModal", "payAgainModal", "syncModal"];
       modalIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.add("hidden");
       });
       appState.editingItemId = null;
+      appState.editingLedgerTxId = null;
       appState.payAgainItemId = null;
       appState.quickEditTarget = null;
+    }
+
+    function switchMainTab(tabName) {
+      appState.activeTab = tabName === "ledger" ? "ledger" : "budget";
+      const budgetView = document.getElementById("budgetMainView");
+      const ledgerView = document.getElementById("ledgerMainView");
+      const monthStrip = document.getElementById("monthStripBar");
+      const tabBudgetBtn = document.getElementById("tabBudgetBtn");
+      const tabLedgerBtn = document.getElementById("tabLedgerBtn");
+
+      if (appState.activeTab === "ledger") {
+        budgetView.classList.add("hidden");
+        monthStrip.classList.add("hidden");
+        ledgerView.classList.remove("hidden");
+
+        tabLedgerBtn.className = "py-1.5 px-3 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-xs transition flex items-center justify-center gap-1.5";
+        tabBudgetBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5";
+      } else {
+        ledgerView.classList.add("hidden");
+        budgetView.classList.remove("hidden");
+        monthStrip.classList.remove("hidden");
+
+        tabBudgetBtn.className = "py-1.5 px-3 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-xs transition flex items-center justify-center gap-1.5";
+        tabLedgerBtn.className = "py-1.5 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5";
+      }
+      renderAll();
     }
 
     function openPayAgainModal(item) {
@@ -1176,9 +1508,21 @@
             } else if (!target.received && Number(target.actual) === Number(target.baseline)) {
               target.actual = 0;
             }
+            if (target.received && Number(target.actual) > 0) {
+              recordLedgerEntry({
+                type: "deposit",
+                name: target.label,
+                category: `${target.owner} Income`,
+                amount: Number(target.actual),
+                status: "cleared",
+                notes: `${monthObj.label} deposit`,
+                sourceMonth: appState.selectedMonth,
+                sourceItemId: target.id
+              });
+            }
             pushMonthToFirestore(appState.selectedMonth);
             renderAll();
-            showToast(target.received ? `${target.label} marked Deposited` : `${target.label} unmarked`);
+            showToast(target.received ? `${target.label} marked Deposited & logged` : `${target.label} unmarked`);
           }
         });
       });
@@ -1346,15 +1690,26 @@
                 item.actual = Number(item.baseline);
               }
               item.payments = [Number(item.actual) || 0];
+              recordLedgerEntry({
+                type: "payment",
+                name: item.name,
+                category: item.category,
+                amount: Number(item.actual) || 0,
+                status: "pending",
+                notes: item.comment || `${monthObj.label} bill payment`,
+                sourceMonth: appState.selectedMonth,
+                sourceItemId: item.id
+              });
               pushMonthToFirestore(appState.selectedMonth);
               renderAll();
-              showToast(`Paid (Pending Clear): ${item.name}`);
+              showToast(`Paid (Pending Clear) & logged: ${item.name}`);
             } else if (item.pending) {
               item.paid = true;
               item.pending = false;
               if (!Array.isArray(item.payments) || item.payments.length === 0) {
                 item.payments = [Number(item.actual) || 0];
               }
+              syncLinkedLedgerStatus(appState.selectedMonth, item.id, "cleared");
               pushMonthToFirestore(appState.selectedMonth);
               renderAll();
               showToast(`Cleared Bank: ${item.name}`);
@@ -1377,17 +1732,29 @@
                 item.actual = Number(item.baseline);
               }
               item.payments = [Number(item.actual) || 0];
-              showToast(`Paid (Pending Clear): ${item.name}`);
+              recordLedgerEntry({
+                type: "payment",
+                name: item.name,
+                category: item.category,
+                amount: Number(item.actual) || 0,
+                status: "pending",
+                notes: item.comment || `${monthObj.label} bill payment`,
+                sourceMonth: appState.selectedMonth,
+                sourceItemId: item.id
+              });
+              showToast(`Paid (Pending Clear) & logged: ${item.name}`);
             } else if (item.pending) {
               item.paid = true;
               item.pending = false;
               if (!Array.isArray(item.payments) || item.payments.length === 0) {
                 item.payments = [Number(item.actual) || 0];
               }
+              syncLinkedLedgerStatus(appState.selectedMonth, item.id, "cleared");
               showToast(`Cleared Bank: ${item.name}`);
             } else {
               item.paid = true;
               item.pending = true;
+              syncLinkedLedgerStatus(appState.selectedMonth, item.id, "pending");
               showToast(`Marked Pending: ${item.name}`);
             }
             pushMonthToFirestore(appState.selectedMonth);
@@ -1417,12 +1784,181 @@
       });
     }
 
+    function renderPersistentLedger() {
+      const ledger = appState.persistentLedger || [];
+      const countBadge = document.getElementById("headerLedgerCountBadge");
+      if (countBadge) countBadge.textContent = ledger.length;
+
+      let totalDeposits = 0;
+      let totalOutflow = 0;
+      ledger.forEach((tx) => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "deposit") {
+          totalDeposits += amt;
+        } else {
+          totalOutflow += amt;
+        }
+      });
+
+      const netBalance = totalDeposits - totalOutflow;
+      document.getElementById("ledgerTotalDeposits").textContent = formatCurrency(totalDeposits);
+      document.getElementById("ledgerTotalOutflow").textContent = formatCurrency(totalOutflow);
+      const netEl = document.getElementById("ledgerNetBalance");
+      netEl.textContent = formatSignedCurrency(netBalance);
+      netEl.className = netBalance >= 0
+        ? "text-base sm:text-xl font-extrabold text-emerald-400 tabular-nums"
+        : "text-base sm:text-xl font-extrabold text-rose-400 tabular-nums";
+
+      const filtered = ledger.filter((tx) => {
+        if (appState.ledgerTypeFilter !== "all" && tx.type !== appState.ledgerTypeFilter) return false;
+        if (appState.ledgerStatusFilter !== "all" && tx.status !== appState.ledgerStatusFilter) return false;
+        if (appState.ledgerSearchQuery.trim()) {
+          const q = appState.ledgerSearchQuery.toLowerCase();
+          const matchName = (tx.name || "").toLowerCase().includes(q);
+          const matchCat = (tx.category || "").toLowerCase().includes(q);
+          const matchNotes = (tx.notes || "").toLowerCase().includes(q);
+          const matchDate = (tx.date || "").toLowerCase().includes(q);
+          if (!matchName && !matchCat && !matchNotes && !matchDate) return false;
+        }
+        return true;
+      });
+
+      const list = document.getElementById("ledgerTransactionsList");
+      list.innerHTML = "";
+
+      document.getElementById("ledgerShowingCount").textContent = filtered.length;
+      const filteredSum = filtered.reduce((sum, tx) => {
+        const amt = Number(tx.amount) || 0;
+        return tx.type === "deposit" ? sum + amt : sum - amt;
+      }, 0);
+      document.getElementById("ledgerFilteredTotal").textContent = formatSignedCurrency(filteredSum);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="p-8 text-center text-xs text-slate-500 space-y-1">
+            <div class="font-bold text-slate-700">No ledger transactions found</div>
+            <div>Entries automatically log here when you check off bills or paychecks, or tap <strong>+ Log Entry</strong> above.</div>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((tx) => {
+        const isDeposit = tx.type === "deposit";
+        const status = tx.status || "pending";
+        const statusPillClass = status === "cleared"
+          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+          : status === "pending"
+            ? "bg-yellow-100 text-yellow-900 border border-yellow-400"
+            : "bg-rose-100 text-rose-800 border border-rose-300";
+        const statusLabel = status === "cleared" ? "CLEARED" : status === "pending" ? "PENDING" : "DUE";
+
+        const row = document.createElement("div");
+        row.className = "px-4 py-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50/70 transition";
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" data-edit-ledger-tx="${tx.id}">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-sm ${
+              isDeposit ? "bg-sky-50 text-sky-600 border border-sky-200" : "bg-rose-50 text-rose-600 border border-rose-200"
+            }">
+              ${isDeposit ? "&uarr;" : "&darr;"}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-slate-900 truncate">${tx.name}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${tx.category}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span>${tx.date || ""}</span>
+                ${tx.notes ? `<span>•</span><span class="italic truncate max-w-[200px]">${tx.notes}</span>` : ""}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end shrink-0">
+            <button type="button" data-edit-ledger-tx="${tx.id}" class="text-sm font-extrabold tabular-nums ${
+              isDeposit ? "text-emerald-700" : "text-slate-900"
+            }">
+              ${isDeposit ? "+" : "-"}${formatCurrency(tx.amount)}
+            </button>
+            <button type="button" data-cycle-ledger-status="${tx.id}" title="Tap to cycle Due -> Pending -> Cleared"
+              class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide transition active:scale-95 ${statusPillClass}">
+              ${statusLabel}
+            </button>
+          </div>
+        `;
+
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll("[data-cycle-ledger-status]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-cycle-ledger-status");
+          const tx = appState.persistentLedger.find((t) => t.id === id);
+          if (tx) {
+            const order = ["due", "pending", "cleared"];
+            const nextIdx = (order.indexOf(tx.status || "pending") + 1) % order.length;
+            tx.status = order[nextIdx];
+            pushLedgerToFirestore();
+            renderPersistentLedger();
+            showToast(`Status: ${tx.status.toUpperCase()}`);
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-edit-ledger-tx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.getAttribute("data-edit-ledger-tx");
+          const tx = appState.persistentLedger.find((t) => t.id === id);
+          if (tx) {
+            openLedgerTxModal(tx);
+          }
+        });
+      });
+    }
+
+    function openLedgerTxModal(existingTx = null) {
+      const modal = document.getElementById("ledgerTxModal");
+      const title = document.getElementById("ledgerTxModalTitle");
+      const deleteBtn = document.getElementById("deleteLedgerTxBtn");
+
+      if (existingTx) {
+        appState.editingLedgerTxId = existingTx.id;
+        title.textContent = "Edit Ledger Entry";
+        document.getElementById("editLedgerTxId").value = existingTx.id;
+        document.getElementById("ledgerTxType").value = existingTx.type || "payment";
+        document.getElementById("ledgerTxDate").value = existingTx.date || getTodayDateISO();
+        document.getElementById("ledgerTxName").value = existingTx.name || "";
+        document.getElementById("ledgerTxCategory").value = existingTx.category || "";
+        document.getElementById("ledgerTxAmount").value = Number(existingTx.amount || 0).toFixed(2);
+        document.getElementById("ledgerTxStatus").value = existingTx.status || "pending";
+        document.getElementById("ledgerTxNotes").value = existingTx.notes || "";
+        deleteBtn.classList.remove("hidden");
+      } else {
+        appState.editingLedgerTxId = null;
+        title.textContent = "Log Ledger Transaction";
+        document.getElementById("editLedgerTxId").value = "";
+        document.getElementById("ledgerTxType").value = "payment";
+        document.getElementById("ledgerTxDate").value = getTodayDateISO();
+        document.getElementById("ledgerTxName").value = "";
+        document.getElementById("ledgerTxCategory").value = "Credit Cards";
+        document.getElementById("ledgerTxAmount").value = "";
+        document.getElementById("ledgerTxStatus").value = "pending";
+        document.getElementById("ledgerTxNotes").value = "";
+        deleteBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+    }
+
     function renderAll() {
       const rollingMap = computeRollingBalances();
       renderMonthPills();
       renderSummaryCards(rollingMap);
       renderPaychecks();
       renderExpenses();
+      renderPersistentLedger();
       updateSyncIndicatorUI();
     }
 
@@ -1575,6 +2111,105 @@
     }
 
     function setupEventListeners() {
+      document.getElementById("tabBudgetBtn").addEventListener("click", () => switchMainTab("budget"));
+      document.getElementById("tabLedgerBtn").addEventListener("click", () => switchMainTab("ledger"));
+
+      document.getElementById("openAddLedgerTxBtn").addEventListener("click", () => openLedgerTxModal(null));
+
+      document.getElementById("ledgerTypeFilter").addEventListener("change", (e) => {
+        appState.ledgerTypeFilter = e.target.value;
+        renderPersistentLedger();
+      });
+
+      document.getElementById("ledgerStatusFilter").addEventListener("change", (e) => {
+        appState.ledgerStatusFilter = e.target.value;
+        renderPersistentLedger();
+      });
+
+      document.getElementById("ledgerSearchInput").addEventListener("input", (e) => {
+        appState.ledgerSearchQuery = e.target.value;
+        renderPersistentLedger();
+      });
+
+      document.getElementById("ledgerTxForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const type = document.getElementById("ledgerTxType").value;
+        const date = document.getElementById("ledgerTxDate").value || getTodayDateISO();
+        const name = document.getElementById("ledgerTxName").value.trim();
+        const category = document.getElementById("ledgerTxCategory").value.trim() || "General";
+        const amount = parseFloat(document.getElementById("ledgerTxAmount").value) || 0;
+        const status = document.getElementById("ledgerTxStatus").value;
+        const notes = document.getElementById("ledgerTxNotes").value.trim();
+
+        if (!name || amount <= 0) return;
+
+        if (appState.editingLedgerTxId) {
+          const existing = appState.persistentLedger.find((t) => t.id === appState.editingLedgerTxId);
+          if (existing) {
+            existing.type = type;
+            existing.date = date;
+            existing.name = name;
+            existing.category = category;
+            existing.amount = amount;
+            existing.status = status;
+            existing.notes = notes;
+          }
+          showToast(`Updated ledger entry: ${name}`);
+        } else {
+          appState.persistentLedger.unshift({
+            id: "tx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            date,
+            type,
+            name,
+            category,
+            amount,
+            status,
+            notes,
+            createdAt: new Date().toISOString()
+          });
+          showToast(`Logged to ledger: ${name}`);
+        }
+
+        pushLedgerToFirestore();
+        closeAllModals();
+        renderPersistentLedger();
+      });
+
+      document.getElementById("deleteLedgerTxBtn").addEventListener("click", () => {
+        if (!appState.editingLedgerTxId) return;
+        appState.persistentLedger = appState.persistentLedger.filter((t) => t.id !== appState.editingLedgerTxId);
+        pushLedgerToFirestore();
+        closeAllModals();
+        renderPersistentLedger();
+        showToast("Deleted ledger entry");
+      });
+
+      document.getElementById("exportLedgerCsvBtn").addEventListener("click", () => {
+        const rows = [["Date", "Type", "Payee / Description", "Category", "Amount", "Status", "Notes"]];
+        appState.persistentLedger.forEach((tx) => {
+          rows.push([
+            tx.date || "",
+            tx.type === "deposit" ? "Deposit" : "Payment",
+            `"${(tx.name || "").replace(/"/g, '""')}"`,
+            `"${(tx.category || "").replace(/"/g, '""')}"`,
+            (Number(tx.amount) || 0).toFixed(2),
+            (tx.status || "pending").toUpperCase(),
+            `"${(tx.notes || "").replace(/"/g, '""')}"`
+          ]);
+        });
+        const csvContent = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `BT-Transaction-Ledger-${getTodayDateISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported Transaction Ledger CSV");
+      });
+
       document.querySelectorAll(".close-modal-btn").forEach((btn) => {
         btn.addEventListener("click", closeAllModals);
       });
@@ -1593,6 +2228,25 @@
       document.getElementById("searchBillsInput").addEventListener("input", (e) => {
         appState.searchQuery = e.target.value;
         renderExpenses();
+      });
+
+      document.getElementById("toggleRenameCategoryBtn").addEventListener("click", () => {
+        const catSelect = document.getElementById("itemCategory");
+        const customCatInput = document.getElementById("itemCustomCategory");
+        const toggleCatBtn = document.getElementById("toggleRenameCategoryBtn");
+        const isShowingCustom = !customCatInput.classList.contains("hidden");
+        if (isShowingCustom) {
+          customCatInput.classList.add("hidden");
+          catSelect.classList.remove("hidden");
+          toggleCatBtn.textContent = "Rename / Custom";
+        } else {
+          catSelect.classList.add("hidden");
+          customCatInput.classList.remove("hidden");
+          customCatInput.value = catSelect.value;
+          toggleCatBtn.textContent = "Use Dropdown";
+          customCatInput.focus();
+          customCatInput.select();
+        }
       });
 
       document.getElementById("editStartBalanceBtn").addEventListener("click", () => {
@@ -1741,6 +2395,7 @@
         if (appState.editingItemId) {
           const existing = monthObj.expenses.find((item) => item.id === appState.editingItemId);
           if (existing) {
+            const wasPaid = Boolean(existing.paid) || Boolean(existing.pending);
             existing.category = category;
             existing.dueDay = dueDay;
             existing.name = name;
@@ -1750,11 +2405,24 @@
             existing.autoPay = autoPay;
             existing.pending = pending;
             existing.paid = paid;
+            if (!wasPaid && paid && actual > 0) {
+              recordLedgerEntry({
+                type: "payment",
+                name,
+                category,
+                amount: actual,
+                status: pending ? "pending" : "cleared",
+                notes: comment || `${monthObj.label} bill payment`,
+                sourceMonth: appState.selectedMonth,
+                sourceItemId: existing.id
+              });
+            }
           }
           showToast(`Updated ${name}`);
         } else {
+          const newId = "exp-" + Date.now();
           monthObj.expenses.push({
-            id: "exp-" + Date.now(),
+            id: newId,
             category,
             name,
             dueDay,
@@ -1766,6 +2434,18 @@
             paid,
             payments: paid ? [actual] : []
           });
+          if (paid && actual > 0) {
+            recordLedgerEntry({
+              type: "payment",
+              name,
+              category,
+              amount: actual,
+              status: pending ? "pending" : "cleared",
+              notes: comment || `${monthObj.label} bill payment`,
+              sourceMonth: appState.selectedMonth,
+              sourceItemId: newId
+            });
+          }
           showToast(`Added ${name}`);
         }
 
@@ -1790,6 +2470,16 @@
           item.actual = existingPayments.reduce((sum, v) => sum + (Number(v) || 0), 0);
           item.paid = true;
           item.pending = true;
+          recordLedgerEntry({
+            type: "payment",
+            name: item.name,
+            category: item.category,
+            amount: extraAmt,
+            status: "pending",
+            notes: `Payment #${existingPayments.length} (${monthObj.label})`,
+            sourceMonth: appState.selectedMonth,
+            sourceItemId: item.id
+          });
           pushMonthToFirestore(appState.selectedMonth);
           renderAll();
           showToast(`Paid ${existingPayments.length}x (${formatCurrency(item.actual)} total): ${item.name}`);
@@ -1854,7 +2544,8 @@
             app: "B&T Budget",
             exportedAt: new Date().toISOString(),
             householdCode: appState.householdCode,
-            budgetData: appState.budgetData
+            budgetData: appState.budgetData,
+            persistentLedger: appState.persistentLedger
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
@@ -1865,7 +2556,7 @@
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast("Exported B&T Budget JSON backup");
+          showToast("Exported B&T Budget + Ledger JSON backup");
         } catch (err) {
           showToast("Export failed");
         }
@@ -1888,6 +2579,10 @@
               return;
             }
             appState.budgetData = importedBudget;
+            if (Array.isArray(parsed.persistentLedger)) {
+              appState.persistentLedger = parsed.persistentLedger;
+              pushLedgerToFirestore();
+            }
             if (parsed.householdCode) {
               appState.householdCode = parsed.householdCode;
               document.getElementById("householdCodeInput").value = parsed.householdCode;
@@ -1896,7 +2591,7 @@
             pushMonthToFirestore(appState.selectedMonth);
             renderAll();
             closeAllModals();
-            showToast("Imported budget data successfully");
+            showToast("Imported budget & ledger data successfully");
           } catch (err) {
             showToast("Could not read JSON file");
           } finally {
@@ -1932,13 +2627,14 @@
         showToast("Sync settings saved");
       });
 
+      // Resets ONLY the monthly budget data — never touches appState.persistentLedger
       document.getElementById("resetDemoDataBtn").addEventListener("click", () => {
         appState.budgetData = createDefault2026Dataset();
         persistLocal();
         pushMonthToFirestore(appState.selectedMonth);
         renderAll();
         closeAllModals();
-        showToast("Reset to 2026 baseline data");
+        showToast("Reset monthly budget (Transaction Ledger kept intact!)");
       });
     }
 
